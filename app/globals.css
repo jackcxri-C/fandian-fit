@@ -57,3 +57,41 @@
 @media(max-width:560px){.section-heading{flex-direction:column;align-items:flex-start;gap:14px}}
 @media(max-width:380px){.nutrition-grid{grid-template-columns:1fr 1fr;gap:22px}.nutrition-heading{align-items:flex-start}.recipe-meta{gap:12px}.recipe-body{padding-left:18px;padding-right:18px}.daily-label{white-space:nowrap;line-height:1.6}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}::view-transition-group(*){animation:none!important}}
+
+/* A meal should be one click away; only the reading surface has a short entrance. */
+.recipe-dialog[data-open]{animation:recipe-open 180ms cubic-bezier(.16,1,.3,1) both}
+.recipe-dialog[data-closed]{animation:none;display:none}
+.recipe-body>section,.recipe-meta,.recipe-title,.recipe-description{animation:none}
+@keyframes recipe-open{from{opacity:.8;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
+body:has(.meal-app) [data-slot="dialog-overlay"]{backdrop-filter:none;animation-duration:100ms}
+.close-recipe{backdrop-filter:none}
+.recipe-shortcuts{display:flex;gap:12px;margin:20px 0 24px}
+.recipe-shortcuts button{min-height:46px;padding:10px 16px;border:1px solid #dfdcd2;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:1rem;background:#fff}
+.recipe-shortcuts button:first-child{background:#d54525;border-color:#d54525;color:#fff;flex:1}
+.recipe-shortcuts button:hover{filter:brightness(.96)}
+.ingredients-section,.steps-section{scroll-margin-top:22px;outline-offset:6px}
+.beijing-time{display:flex;align-items:center;gap:6px;font-size:.875rem;color:#686e60;margin:0 0 12px;font-variant-numeric:tabular-nums}
+.beijing-time .live-dot{margin:0}
+h1{letter-spacing:-.03em}
+.meal-track{margin-left:-24px}
+.meal-slide{flex-basis:33.333%;padding-left:24px}
+.meal-slide-inner{padding:6px}
+.meal-carousel{margin:-6px}
+.meal-carousel .food-card{width:100%}
+.card-copy .meal-scope{display:inline-block;font-size:.875rem;color:#7a3a27;background:#f9eee7;padding:4px 8px;border-radius:5px;margin-top:10px}
+.card-open{width:44px;height:44px}
+.card-image img{transition:transform 180ms ease-out}
+.food-card:active .card-image{opacity:.88}
+.gallery-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:28px 0 0;padding-top:20px;border-top:1px solid #e7e4dc}
+.gallery-count{font-size:1rem;font-variant-numeric:tabular-nums}.gallery-count>span{color:#77786c}
+.gallery-buttons{display:flex;gap:8px}
+.gallery-buttons button{min-width:44px;min-height:44px;border:1px solid #dfdcd2;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:50%;gap:7px}
+.gallery-buttons button:hover:not(:disabled){background:#f9eee7;border-color:#d54525}
+.gallery-buttons button:disabled{opacity:.55;cursor:default}
+.gallery-buttons .autoplay-button{border-radius:24px;padding:0 16px;font-size:.875rem}
+.menu-footnote{max-width:75ch;margin-top:20px;font-size:.875rem}
+.recipe-tip{border-left:0;border-radius:8px}
+::selection{background:#f5cbbb;color:#282923}
+@media(max-width:900px){.meal-slide{flex-basis:50%}.meal-track{margin-left:-16px}.meal-slide{padding-left:16px}}
+@media(max-width:560px){.meal-slide{flex-basis:92%}.beijing-time{font-size:.8125rem;flex-wrap:wrap}.recommendations{padding-top:24px}.gallery-controls{margin-top:22px}.card-title h2{font-size:1.25rem}.ingredients-section,.steps-section{scroll-margin-top:76px}.recipe-visual{height:clamp(220px,32dvh,280px)}}
+@media(prefers-reduced-motion:reduce){.recipe-dialog[data-open]{animation:none}.card-image img{transition:none}}
