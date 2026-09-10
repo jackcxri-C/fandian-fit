@@ -95,3 +95,20 @@ h1{letter-spacing:-.03em}
 @media(max-width:900px){.meal-slide{flex-basis:50%}.meal-track{margin-left:-16px}.meal-slide{padding-left:16px}}
 @media(max-width:560px){.meal-slide{flex-basis:92%}.beijing-time{font-size:.8125rem;flex-wrap:wrap}.recommendations{padding-top:24px}.gallery-controls{margin-top:22px}.card-title h2{font-size:1.25rem}.ingredients-section,.steps-section{scroll-margin-top:76px}.recipe-visual{height:clamp(220px,32dvh,280px)}}
 @media(prefers-reduced-motion:reduce){.recipe-dialog[data-open]{animation:none}.card-image img{transition:none}}
+
+.menu-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 24px}
+.meal-filters{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.meal-filters button,.refresh-menu{min-height:44px;padding:9px 14px;background:transparent;border:1px solid #dfdcd2;border-radius:24px;font-size:.875rem;color:var(--foreground)}
+.meal-filters button[aria-pressed="true"]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.meal-filters button:hover:not([aria-pressed="true"]){background:#f9eee7}
+.refresh-menu{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;color:#9c351e;border-color:#d9b9ac}
+.refresh-menu:hover{background:#f9eee7}
+.gallery-progress{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.playback-status{font-size:.875rem;color:#626457}
+.gallery-controls{flex-wrap:wrap}
+.photo-crop{position:relative;width:100%;height:100%;overflow:hidden;container-type:size;background:#eeeae2}
+.photo-square{position:absolute;width:max(100cqw,100cqh);height:max(100cqw,100cqh);left:50%;top:50%;translate:-50% -50%}
+.photo-square img{position:absolute;max-width:none;object-fit:fill;transition:none;transform:none!important}
+.card-copy p,.card-title>span,.card-macros,.menu-footnote,.gallery-count>span{color:#66695d}
+@media(max-width:650px){.recipe-visual:has(.photo-crop){height:clamp(220px,32dvh,280px)}}
+@media(max-width:560px){.menu-toolbar{flex-direction:column;gap:12px}.refresh-menu{align-self:flex-end}.gallery-controls{gap:16px}.gallery-progress{width:100%;justify-content:space-between}.gallery-buttons{margin-left:auto}.meal-filters{gap:8px}.meal-filters button{padding-inline:12px}.daily-label{white-space:normal}}

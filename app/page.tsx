@@ -9,6 +9,15 @@ import { MealGallery } from './meal-gallery';
 
 function Photo({recipe,className,shared,eager=false}:{recipe:Recipe;className?:string;shared?:boolean;eager?:boolean}) {
   const [failed,setFailed] = useState(false);
+  if(!failed&&recipe.imageTile!==undefined){
+    const sheet=Number(recipe.image.match(/sheet-(\d)/)?.[1]??1)-1;
+    const row=Math.floor(recipe.imageTile/3),column=recipe.imageTile%3;
+    const rows=[[0,390,792,1254],[0,398,794,1254],[0,405,798,1254]][sheet];
+    // Crop the original image only at display time. Inset 2px avoids tile-edge bleed.
+    const size=Math.min(414,rows[row+1]-rows[row]-4);
+    const x=column*418+(418-size)/2,y=rows[row]+(rows[row+1]-rows[row]-size)/2;
+    return <div className={`photo-crop ${className||''}`}><div className="photo-square"><Image unoptimized src={recipe.image} width={1254} height={1254} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} decoding="async" onError={()=>setFailed(true)} style={{width:`${1254/size*100}%`,height:`${1254/size*100}%`,left:`${-x/size*100}%`,top:`${-y/size*100}%`}}/></div></div>;
+  }
   return failed ? <div className={`photo-fallback ${className || ''}`}><Utensils size={32}/><span>{recipe.name}</span><small>图片暂时未加载，做法仍可查看</small></div> : <Image unoptimized width={1448} height={1086} className={className} src={recipe.image} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} decoding="async" style={{viewTransitionName:shared?`photo-${recipe.id}`:'none'}} onError={()=>setFailed(true)}/>;
 }
 

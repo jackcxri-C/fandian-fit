@@ -1,18 +1,23 @@
+import {createExtraRecipes} from './extra-recipes.ts';
 export type Ingredient = { name: string; grams: number; note?: string; protein: number; carbs: number; fat: number };
-export type Recipe = { id: string; name: string; description: string; minutes: number; prep: number; servings: number; category: string; image: string; imageCredit: string; imageSource?: string; license?: string; ingredients: Ingredient[]; steps: { title: string; body: string }[]; tip: string; allergens: string; riceIncluded: boolean };
+export type Recipe = { id: string; name: string; description: string; minutes: number; prep: number; servings: number; category: string; image: string; imageTile?: number; imageCredit: string; imageSource?: string; license?: string; ingredients: Ingredient[]; steps: { title: string; body: string }[]; tip: string; allergens: string; riceIncluded: boolean };
 // Approximate reference macros per 100 g, not laboratory/brand-specific data.
-const food = {
+export const food = {
   tomato:[0.9,3.9,0.2], egg:[12.6,0.7,9.5], oil:[0,0,100], sugar:[0,100,0], scallion:[1.8,7.3,0.2],
   chicken:[22.5,0,2.6], peanut:[25.8,16.1,49.2], soy:[8,5,0.6], starch:[0,86,0], vinegar:[0,1,0],
   garlic:[6.4,33,0.5], ginger:[1.8,17.8,0.8], chili:[12,50,14], tofu:[8,2,4.8], beef:[21,0,10],
   beanPaste:[7,18,6], pepper:[10,40,10], riceCooked:[2.7,28.2,0.3], shrimp:[20,0.2,0.5],
   peas:[5.4,14,0.4], carrot:[0.9,9.6,0.2], onion:[1.1,9.3,0.1], potato:[2,17,0.1],
   curry:[5,45,30], riceDry:[7,80,0.7], pastaDry:[13,72,1.5], cheese:[36,3,26], salt:[0,0,0], water:[0,0,0],
+  bread:[10,43,4], oats:[13,66,7], milk:[3.2,4.8,3.3], yogurt:[3.5,5,3], banana:[1.1,23,0.3],
+  corn:[3.3,19,1.4], noodles:[10,72,1.5], broccoli:[2.8,6.6,0.4], salmon:[20,0,13],
+  mushroom:[2.2,5,0.3], wintermelon:[0.4,2.6,0.2], spinach:[2.9,3.6,0.4], bokchoy:[1.5,2.2,0.2],
+  pumpkin:[1,6.5,0.1], cucumber:[0.7,3.6,0.1], bellpepper:[1,6,0.3], lettuce:[1.4,2.9,0.2], wrap:[9,50,7],
 } satisfies Record<string, number[]>;
-function i(name: string, grams: number, key: keyof typeof food, note?: string): Ingredient {
+export function i(name: string, grams: number, key: keyof typeof food, note?: string): Ingredient {
   const [protein, carbs, fat] = food[key]; return { name, grams, note, protein, carbs, fat };
 }
-export const recipes: Recipe[] = [
+export const originalRecipes: Recipe[] = [
   {id:'tomato-eggs',name:'番茄炒蛋',description:'番茄的酸甜，刚好裹住鸡蛋的柔软。',minutes:15,prep:5,servings:2,category:'家常快手',image:'/images/tomato-eggs.webp',imageCredit:'AI 生成菜品示意图 · 非实拍',riceIncluded:false,allergens:'鸡蛋',
   ingredients:[i('番茄',400,'tomato','约 2 个，去蒂后'),i('鸡蛋',150,'egg','约 3 个，去壳后'),i('食用油',10,'oil'),i('白糖',4,'sugar'),i('小葱',10,'scallion'),i('盐',2,'salt')],
   steps:[{title:'先把食材准备好',body:'番茄洗净切块，小葱切葱花。鸡蛋打入碗中，加入一半盐，搅打均匀。生鸡蛋接触过的碗与工具及时清洗。'},{title:'把鸡蛋炒得蓬松',body:'不粘锅中火预热，加入 6 克油。倒入蛋液，待底部凝固后轻推成大块，炒至蛋液全部凝固后盛出。'},{title:'让番茄慢慢出汁',body:'锅中加剩余 4 克油，放入番茄翻炒。加入糖和剩余盐，中小火炒至番茄变软出汁；偏干时加少量水。'},{title:'合在一起，趁热上桌',body:'倒回鸡蛋，轻轻翻拌约 1 分钟，让番茄汁包裹鸡蛋。撒葱花，充分加热后关火。'}],tip:'营养数值不含米饭。喜欢更浓的汤汁，可多炒一会儿番茄，不必额外加油。'},
@@ -32,6 +37,12 @@ export const recipes: Recipe[] = [
   ingredients:[i('意大利面',160,'pastaDry','干重'),i('瘦牛肉末',200,'beef','生重'),i('番茄',400,'tomato'),i('洋葱',100,'onion'),i('胡萝卜',80,'carrot'),i('橄榄油',10,'oil'),i('帕尔马干酪',20,'cheese'),i('蒜',10,'garlic'),i('盐',2,'salt')],
   steps:[{title:'切碎蔬菜',body:'洋葱、胡萝卜和蒜切碎，番茄切小块。锅里放油，小火把洋葱胡萝卜炒软，再加蒜末。'},{title:'肉末炒散，再炖酱',body:'加入牛肉末炒散，随后加入番茄和盐。小火炖 20 分钟，间歇搅拌，偏干时少量补水。牛肉末中心须达到 71°C。'},{title:'按包装煮面',body:'另一锅水烧开，按意面包装建议时间煮至合适口感。捞面前留半碗面汤。'},{title:'让面和酱在锅里相遇',body:'把面放进肉酱锅，必要时加少量面汤拌匀，再加热约 1 分钟。分成两盘，撒上干酪。'}],tip:'营养已包括意面和干酪。不同脂肪比例的牛肉末，会明显改变这一餐的热量。'},
 ];
+export const recipes:Recipe[]=[...originalRecipes,...createExtraRecipes()].map((recipe,index)=>{
+  if(index<6&&recipe.id!=='fried-rice')return recipe;
+  const sheet=Math.floor(index/9),tile=index%9;
+  return {...recipe,image:`/images/food-sheet-${sheet+1}.webp`,imageTile:tile,imageSource:undefined,license:undefined,imageCredit:'AI 生成菜品示意图 · 非实拍',
+    ...(recipe.id==='fried-rice'?{tip:'米饭用量是熟重。示意图不用于判断份量，实际配料以清单为准。'}:{})};
+});
 export function nutrition(recipe: Recipe) {
   const totals = recipe.ingredients.reduce((acc, item) => ({protein:acc.protein+item.protein*item.grams/100,carbs:acc.carbs+item.carbs*item.grams/100,fat:acc.fat+item.fat*item.grams/100}),{protein:0,carbs:0,fat:0});
   return { protein:Math.round(totals.protein/recipe.servings),carbs:Math.round(totals.carbs/recipe.servings),fat:Math.round(totals.fat/recipe.servings),kcal:Math.round((totals.protein*4+totals.carbs*4+totals.fat*9)/recipe.servings/10)*10 };
