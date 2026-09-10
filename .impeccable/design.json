@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-10T15:53:06Z",
+  "title": "饭点 · 纸艺立体书入口",
+  "extensions": {
+    "shadows": [{"name":"entry-book-ground","value":"background: #4c653323; filter: blur(22px)","purpose":"书本下方的柔和椭圆投影。"}],
+    "motion": [
+      {"name":"cover-open-duration","value":"1.65s","purpose":"沿书脊铰链打开封面。"},
+      {"name":"page-turn-duration","value":"1.35s","purpose":"两张曲面纸页逐张缓慢翻过。"},
+      {"name":"page-turn-gap","value":"0.32s","purpose":"两次翻页之间的停顿。"},
+      {"name":"paper-garden-rise","value":"1.6s","purpose":"纸景层从折叠状态立起。"},
+      {"name":"paper-garden-stagger","value":"0.2s","purpose":"相邻纸景层错开起立。"},
+      {"name":"full-open-duration","value":"7.07s","purpose":"完全展开；点击进入不等待。"},
+      {"name":"reduced-motion","value":"Immediate state; no orbit or pointer parallax","purpose":"响应系统减少动态效果偏好。"}
+    ],
+    "breakpoints": [{"name":"entry-mobile","value":"650px"}]
+  },
+  "components": [
+    {"name":"进入食谱","kind":"button","description":"可随时进入主页，不等待动画。","html":"<button class=\"ds-entry-cta\">进入食谱 ↗</button>","css":".ds-entry-cta{min-height:52px;padding:14px 30px;border:1px solid #b94f2c;border-radius:5px;background:#b94f2c;color:#fffaf0;letter-spacing:.07em}.ds-entry-cta:hover{background:#9f4122}.ds-entry-cta:focus-visible{outline:2px solid #2c5038;outline-offset:5px}"},
+    {"name":"直接选餐","kind":"button","description":"顶部直接入口。","html":"<button class=\"ds-direct\">直接选餐 ↗</button>","css":".ds-direct{min-height:44px;padding:8px 0;border:0;border-bottom:1px solid #9eae8c;background:transparent;color:#35563a}.ds-direct:focus-visible{outline:2px solid #2c5038;outline-offset:5px}"},
+    {"name":"暂停环绕","kind":"button","description":"仅暂停餐盘环绕。","html":"<button class=\"ds-pause\">Ⅱ 暂停环绕</button>","css":".ds-pause{min-height:44px;padding:12px;border:0;background:transparent;color:#46613c}.ds-pause:focus-visible{outline:2px solid #2c5038;outline-offset:5px}"},
+    {"name":"继续环绕","kind":"button","description":"恢复餐盘环绕。","html":"<button class=\"ds-resume\">▷ 继续环绕</button>","css":".ds-resume{min-height:44px;padding:12px;border:0;background:transparent;color:#46613c}.ds-resume:focus-visible{outline:2px solid #2c5038;outline-offset:5px}"},
+    {"name":"入口品牌","kind":"custom","description":"中文衬线字标。","html":"<span class=\"ds-brand\">饭点 <small>FAN DIAN</small></span>","css":".ds-brand{font:600 1.6rem 'Noto Serif SC','Songti SC','SimSun',serif;letter-spacing:.06em;color:#294c37}.ds-brand small{color:#53654c;letter-spacing:.18em;font-size:.65rem}"}
+  ],
+  "narrative": {"overview":"主页延续正在使用的纸质食谱；入口是一册能从书页中立起菜园的纸艺立体书，奶油色布面封面、独立书脊、可见纸层、折页连接和摄影质感菜品共同建立手工纸书的触感。"}
+}

@@ -14,7 +14,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body>
-        <span hidden dangerouslySetInnerHTML={{__html:'<!-- THESIS: cookbook entry turns meal selection into a tactile ritual. OWN-WORLD: ivory paper, orange signal, food photography, editorial spacing. STORY: choose a fitness goal, see a Beijing-time recommendation, open one recipe. FIRST VIEWPORT: open cookbook centered with surrounding dishes and a direct click target. FORM: code-led working surface, explicit user-pinned cookbook entry. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->'}} />
+        <span hidden dangerouslySetInnerHTML={{__html:'<!-- THESIS: a paper-engineered recipe book grows a small edible garden from its pages. OWN-WORLD: fresh sage backdrop, cream linen cover, warm ivory paper, herb cutouts, photographic meals and persimmon orange. STORY: hover opens a hinged book; two slow sheets turn before layered paper scenery stands up; click enters immediately. FIRST VIEWPORT: central oblique pop-up book with photographic dishes orbiting outside its protected silhouette, direct entry always available. FORM: code-led WebGL; user-pinned pop-up reference overrides direction seed 7217e8a7; only entrance changes. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->'}} />
         {children}
       </body>
     </html>
