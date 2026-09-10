@@ -15,11 +15,12 @@ export function mealOrder<T extends{id:string}>(items:readonly T[],date:Date):T[
   return [...items].sort((a,b)=>hash(key+':'+a.id)-hash(key+':'+b.id)||a.id.localeCompare(b.id));
 }
 export function matchesFilter(recipe:Recipe,filter:MealFilter){
-  if(filter==='breakfast')return recipe.category==='早餐'||recipe.id==='tomato-noodles';
+  const ingredientText=recipe.ingredients.map(item=>item.name).join('');
+  if(filter==='breakfast')return recipe.category==='早餐'||recipe.id==='tomato-noodles'||(!!recipe.goal&&/(燕麦|吐司|鸡蛋|玉米)/.test(ingredientText));
   if(filter==='quick')return recipe.minutes<=15;
   if(filter==='complete')return recipe.riceIncluded;
   if(filter==='protein')return nutrition(recipe).protein>=25;
-  if(filter==='vegetables')return ['蔬菜','清爽汤菜'].includes(recipe.category);
+  if(filter==='vegetables')return ['蔬菜','清爽汤菜'].includes(recipe.category)|| (!!recipe.goal&&/(西兰花|菠菜|青菜|生菜|番茄|彩椒|黄瓜|芦笋|花菜|冬瓜|南瓜|胡萝卜|蘑菇|香菇)/.test(ingredientText));
   return true;
 }
 /** History belongs only to this open page, not a user profile. */
