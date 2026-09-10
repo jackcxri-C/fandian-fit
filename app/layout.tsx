@@ -14,6 +14,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body>
+        <span hidden dangerouslySetInnerHTML={{__html:'<!-- THESIS: cookbook entry turns meal selection into a tactile ritual. OWN-WORLD: ivory paper, orange signal, food photography, editorial spacing. STORY: choose a fitness goal, see a Beijing-time recommendation, open one recipe. FIRST VIEWPORT: open cookbook centered with surrounding dishes and a direct click target. FORM: code-led working surface, explicit user-pinned cookbook entry. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->'}} />
         {children}
       </body>
     </html>

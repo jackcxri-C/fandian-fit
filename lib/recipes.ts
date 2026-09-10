@@ -1,6 +1,7 @@
 import {createExtraRecipes} from './extra-recipes.ts';
+import {createFitnessRecipes} from './fitness-recipes.ts';
 export type Ingredient = { name: string; grams: number; note?: string; protein: number; carbs: number; fat: number };
-export type Recipe = { id: string; name: string; description: string; minutes: number; prep: number; servings: number; category: string; image: string; imageTile?: number; imageCredit: string; imageSource?: string; license?: string; ingredients: Ingredient[]; steps: { title: string; body: string }[]; tip: string; allergens: string; riceIncluded: boolean };
+export type Recipe = { id: string; name: string; description: string; minutes: number; prep: number; servings: number; category: string; image: string; imageTile?: number; goal?:'cut'|'gain'|'balance'; imageCredit: string; imageSource?: string; license?: string; ingredients: Ingredient[]; steps: { title: string; body: string }[]; tip: string; allergens: string; riceIncluded: boolean };
 // Approximate reference macros per 100 g, not laboratory/brand-specific data.
 export const food = {
   tomato:[0.9,3.9,0.2], egg:[12.6,0.7,9.5], oil:[0,0,100], sugar:[0,100,0], scallion:[1.8,7.3,0.2],
@@ -13,6 +14,10 @@ export const food = {
   corn:[3.3,19,1.4], noodles:[10,72,1.5], broccoli:[2.8,6.6,0.4], salmon:[20,0,13],
   mushroom:[2.2,5,0.3], wintermelon:[0.4,2.6,0.2], spinach:[2.9,3.6,0.4], bokchoy:[1.5,2.2,0.2],
   pumpkin:[1,6.5,0.1], cucumber:[0.7,3.6,0.1], bellpepper:[1,6,0.3], lettuce:[1.4,2.9,0.2], wrap:[9,50,7],
+  brownRice:[7.5,76,2.7], quinoa:[14,64,6], soba:[12,70,2], millet:[11,73,4], sweetPotato:[1.6,20,0.1],
+  pork:[21.5,0,5], turkey:[24,0,2], chickenThigh:[19,0,7], cod:[18,0,0.7], bass:[19,0,3],
+  tuna:[25,0,1], edamame:[12,9,5], chickpea:[8.9,27,2.6], asparagus:[2.2,3.9,0.1], cauliflower:[1.9,5,0.3],
+  lemon:[0.4,7,0.2], cumin:[18,44,22], herb:[3,7,0.8], sesame:[18,23,50], curryPowder:[14,58,14],
 } satisfies Record<string, number[]>;
 export function i(name: string, grams: number, key: keyof typeof food, note?: string): Ingredient {
   const [protein, carbs, fat] = food[key]; return { name, grams, note, protein, carbs, fat };
@@ -37,12 +42,13 @@ export const originalRecipes: Recipe[] = [
   ingredients:[i('意大利面',160,'pastaDry','干重'),i('瘦牛肉末',200,'beef','生重'),i('番茄',400,'tomato'),i('洋葱',100,'onion'),i('胡萝卜',80,'carrot'),i('橄榄油',10,'oil'),i('帕尔马干酪',20,'cheese'),i('蒜',10,'garlic'),i('盐',2,'salt')],
   steps:[{title:'切碎蔬菜',body:'洋葱、胡萝卜和蒜切碎，番茄切小块。锅里放油，小火把洋葱胡萝卜炒软，再加蒜末。'},{title:'肉末炒散，再炖酱',body:'加入牛肉末炒散，随后加入番茄和盐。小火炖 20 分钟，间歇搅拌，偏干时少量补水。牛肉末中心须达到 71°C。'},{title:'按包装煮面',body:'另一锅水烧开，按意面包装建议时间煮至合适口感。捞面前留半碗面汤。'},{title:'让面和酱在锅里相遇',body:'把面放进肉酱锅，必要时加少量面汤拌匀，再加热约 1 分钟。分成两盘，撒上干酪。'}],tip:'营养已包括意面和干酪。不同脂肪比例的牛肉末，会明显改变这一餐的热量。'},
 ];
-export const recipes:Recipe[]=[...originalRecipes,...createExtraRecipes()].map((recipe,index)=>{
+export const classicRecipes:Recipe[]=[...originalRecipes,...createExtraRecipes()].map((recipe,index)=>{
   if(index<6&&recipe.id!=='fried-rice')return recipe;
   const sheet=Math.floor(index/9),tile=index%9;
   return {...recipe,image:`/images/food-sheet-${sheet+1}.webp`,imageTile:tile,imageSource:undefined,license:undefined,imageCredit:'AI 生成菜品示意图 · 非实拍',
     ...(recipe.id==='fried-rice'?{tip:'米饭用量是熟重。示意图不用于判断份量，实际配料以清单为准。'}:{})};
 });
+export const recipes:Recipe[]=[...classicRecipes,...createFitnessRecipes()];
 export function nutrition(recipe: Recipe) {
   const totals = recipe.ingredients.reduce((acc, item) => ({protein:acc.protein+item.protein*item.grams/100,carbs:acc.carbs+item.carbs*item.grams/100,fat:acc.fat+item.fat*item.grams/100}),{protein:0,carbs:0,fat:0});
   return { protein:Math.round(totals.protein/recipe.servings),carbs:Math.round(totals.carbs/recipe.servings),fat:Math.round(totals.fat/recipe.servings),kcal:Math.round((totals.protein*4+totals.carbs*4+totals.fat*9)/recipe.servings/10)*10 };

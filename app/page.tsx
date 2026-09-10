@@ -6,13 +6,15 @@ import { ArrowUpRight, ArrowLeft, Clock3, Utensils, Flame, Users } from 'lucide-
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { nutrition, type Recipe } from '@/lib/recipes';
 import { MealGallery } from './meal-gallery';
+import { CookbookEntry } from './cookbook-entry';
 
 function Photo({recipe,className,shared,eager=false}:{recipe:Recipe;className?:string;shared?:boolean;eager?:boolean}) {
   const [failed,setFailed] = useState(false);
   if(!failed&&recipe.imageTile!==undefined){
-    const sheet=Number(recipe.image.match(/sheet-(\d)/)?.[1]??1)-1;
+    const sheet=Math.max(0,Number(recipe.image.match(/sheet-(\d+)/)?.[1]??1)-1);
     const row=Math.floor(recipe.imageTile/3),column=recipe.imageTile%3;
-    const rows=[[0,390,792,1254],[0,398,794,1254],[0,405,798,1254]][sheet];
+    const rowSets=[[0,390,792,1254],[0,398,794,1254],[0,405,798,1254],[0,396,790,1254],[0,398,793,1254],[0,399,794,1254],[0,397,792,1254],[0,396,792,1254],[0,398,794,1254],[0,397,793,1254]];
+    const rows=rowSets[sheet]??rowSets[0];
     // Crop the original image only at display time. Inset 2px avoids tile-edge bleed.
     const size=Math.min(414,rows[row+1]-rows[row]-4);
     const x=column*418+(418-size)/2,y=rows[row]+(rows[row+1]-rows[row]-size)/2;
@@ -22,6 +24,7 @@ function Photo({recipe,className,shared,eager=false}:{recipe:Recipe;className?:s
 }
 
 export default function Home() {
+  const [showEntry,setShowEntry] = useState(true);
   const [selected,setSelected] = useState<Recipe|null>(null);
   const triggerRef = useRef<HTMLButtonElement|null>(null);
   const menuPosition = useRef({left:0,top:0});
@@ -39,8 +42,9 @@ export default function Home() {
     return false;
   }
   const macros = selected ? nutrition(selected) : null;
+  if(showEntry) return <CookbookEntry onEnter={()=>setShowEntry(false)}/>;
   return <main className="meal-app">
-    <header className="site-header"><Link className="brand" href="/" aria-label="饭点首页"><span className="brand-icon"><Utensils size={20}/></span>饭点<span className="brand-en">FAN DIAN</span></Link><span className="header-note">好好吃饭，是每天的小事。</span></header>
+    <header className="site-header"><Link className="brand" href="/" aria-label="饭点首页"><span className="brand-icon"><Utensils size={20}/></span>饭点<span className="brand-en">FAN DIAN</span></Link><div className="header-actions"><span className="header-note">好好吃饭，是每天的小事。</span><button type="button" className="cover-link" onClick={()=>setShowEntry(true)}>回到封面</button></div></header>
     <MealGallery busy={!!selected} renderCard={(dish,index)=>{const n=nutrition(dish);return <button className="food-card" onClick={event=>{triggerRef.current=event.currentTarget;transition(dish);}} aria-label={`查看${dish.name}做法，每份约${n.kcal}千卡`} aria-haspopup="dialog"><div className="card-image"><Photo recipe={dish} eager={index<3}/><span className="card-number">{dish.category}</span><span className="card-open"><ArrowUpRight size={22}/></span><div className="card-energy"><Flame size={14}/><strong>约 {n.kcal}</strong><span>千卡 / 份</span></div></div><div className="card-copy"><div className="card-title"><h2>{dish.name}</h2><span><Clock3 size={14}/>{dish.minutes} 分钟</span></div><p className="meal-scope">{dish.riceIncluded?'含主食的一餐':'仅这道菜 · 不含米饭'}</p><p>{dish.description}</p><div className="card-macros"><span>蛋白质 <b>约 {n.protein} g</b></span><span>碳水 <b>约 {n.carbs} g</b></span><span>脂肪 <b>约 {n.fat} g</b></span></div></div></button>;}}/>
     <footer className="site-footer"><span>饭点 · 把日子过得有滋有味</span><span>家常参考做法 · 菜品示意图</span></footer>
     <Dialog open={!!selected} onOpenChange={open=>{if(!open)transition(null);}}><DialogContent className="recipe-dialog" showCloseButton={false} finalFocus={restoreMenuFocus}>
