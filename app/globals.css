@@ -179,7 +179,7 @@ h1{letter-spacing:-.03em}
 .fresh-entry .entry-brand span{color:#53654c;letter-spacing:.18em;font-size:.65rem}
 .fresh-entry .entry-header button{color:#35563a;min-height:44px;border-bottom:1px solid #9eae8c;padding:8px 0}
 .fresh-entry .cookbook-scene{position:absolute;inset:75px 0 150px;width:auto;height:auto;min-height:0;margin:0;max-height:none;align-self:auto}
-.fresh-entry .cookbook-scene::before{content:'';position:absolute;left:30%;right:30%;top:63%;height:7%;border-radius:50%;background:#4c653323;filter:blur(22px);pointer-events:none}
+.fresh-entry .cookbook-scene::before{content:none}
 .fresh-entry .book-hit-target{left:27%;top:23%;width:46%;height:58%;border-radius:4px}
 .fresh-entry .entry-invitation{position:absolute;bottom:69px;left:0;right:0;margin:0;z-index:3;pointer-events:none}
 .fresh-entry .entry-invitation p{color:#526448;font-size:.875rem;letter-spacing:.1em;margin:0 0 19px}
@@ -189,5 +189,6 @@ h1{letter-spacing:-.03em}
 .fresh-entry .scene-playback{bottom:5px;right:5vw;color:#46613c}
 .fresh-entry .cookbook-fallback img{position:relative;width:240px;height:320px;background:#f5f1df;mix-blend-mode:normal;border-radius:4px;box-shadow:10px 17px 0 #bab99b,14px 24px 22px #56623d2a;transform:perspective(900px) rotateX(18deg) rotateZ(-6deg)}
 .fresh-entry .cookbook-fallback span{bottom:0;background:#e2e9d5;color:#526448}
+.fresh-entry .fallback-brand{font:500 2rem 'SimSun',serif;color:#35563a;letter-spacing:.1em}
 .fresh-entry button:focus-visible{outline:2px solid #2c5038;outline-offset:5px}
 @media(max-width:650px){.fresh-entry{min-height:650px;padding:0 22px}.fresh-entry .entry-header{height:72px}.fresh-entry .entry-brand{font-size:1.4rem}.fresh-entry .cookbook-scene{inset:75px 0 175px}.fresh-entry .book-hit-target{left:14%;width:72%;top:24%;height:55%}.fresh-entry .entry-invitation{bottom:86px}.fresh-entry .entry-invitation p{font-size:.75rem;letter-spacing:.04em}.fresh-entry .entry-footer{height:60px;left:22px;right:22px;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.625rem}.fresh-entry .entry-footer span:last-child{display:block}.fresh-entry .scene-playback{right:14px;bottom:0}.fresh-entry .scene-playback span{display:none}.fresh-entry .cookbook-fallback img{width:180px;height:240px}}

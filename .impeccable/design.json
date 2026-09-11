@@ -1,16 +1,15 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-10T15:53:06Z",
-  "title": "饭点 · 纸艺立体书入口",
+  "generatedAt": "2026-09-11T07:55:00Z",
+  "title": "饭点 · 写实三维精装食谱入口",
   "extensions": {
-    "shadows": [{"name":"entry-book-ground","value":"background: #4c653323; filter: blur(22px)","purpose":"书本下方的柔和椭圆投影。"}],
+    "shadows": [{"name":"entry-book-ground","value":"THREE.ShadowMaterial({color:'#435239',opacity:0.21})","purpose":"方向光投射到地面的书本阴影。"}],
     "motion": [
       {"name":"cover-open-duration","value":"1.65s","purpose":"沿书脊铰链打开封面。"},
-      {"name":"page-turn-duration","value":"1.35s","purpose":"两张曲面纸页逐张缓慢翻过。"},
-      {"name":"page-turn-gap","value":"0.32s","purpose":"两次翻页之间的停顿。"},
-      {"name":"paper-garden-rise","value":"1.6s","purpose":"纸景层从折叠状态立起。"},
-      {"name":"paper-garden-stagger","value":"0.2s","purpose":"相邻纸景层错开起立。"},
-      {"name":"full-open-duration","value":"7.07s","purpose":"完全展开；点击进入不等待。"},
+      {"name":"page-turn-start","value":"2.4s","purpose":"封面打开后开始翻页。"},
+      {"name":"page-turn-duration","value":"1.8s","purpose":"三张双面曲面纸页逐张弯曲翻动，呈现四组配对食谱。"},
+      {"name":"page-turn-gap","value":"1.1s","purpose":"两次翻页之间的停顿。"},
+      {"name":"full-open-duration","value":"10s","purpose":"完全展开；点击进入不等待。"},
       {"name":"reduced-motion","value":"Immediate state; no orbit or pointer parallax","purpose":"响应系统减少动态效果偏好。"}
     ],
     "breakpoints": [{"name":"entry-mobile","value":"650px"}]
@@ -22,5 +21,5 @@
     {"name":"继续环绕","kind":"button","description":"恢复餐盘环绕。","html":"<button class=\"ds-resume\">▷ 继续环绕</button>","css":".ds-resume{min-height:44px;padding:12px;border:0;background:transparent;color:#46613c}.ds-resume:focus-visible{outline:2px solid #2c5038;outline-offset:5px}"},
     {"name":"入口品牌","kind":"custom","description":"中文衬线字标。","html":"<span class=\"ds-brand\">饭点 <small>FAN DIAN</small></span>","css":".ds-brand{font:600 1.6rem 'Noto Serif SC','Songti SC','SimSun',serif;letter-spacing:.06em;color:#294c37}.ds-brand small{color:#53654c;letter-spacing:.18em;font-size:.65rem}"}
   ],
-  "narrative": {"overview":"主页延续正在使用的纸质食谱；入口是一册能从书页中立起菜园的纸艺立体书，奶油色布面封面、独立书脊、可见纸层、折页连接和摄影质感菜品共同建立手工纸书的触感。"}
+  "narrative": {"overview":"主页延续正在使用的纸质食谱；入口是一册写实三维精装食谱，绿色亚麻布纹封面、独立圆脊、厚纸芯、密集纸边与柔性双面书页共同建立实体书的重量和触感。"}
 }

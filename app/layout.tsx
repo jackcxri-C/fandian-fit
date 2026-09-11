@@ -14,7 +14,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body>
-        <span hidden dangerouslySetInnerHTML={{__html:'<!-- THESIS: a paper-engineered recipe book grows a small edible garden from its pages. OWN-WORLD: fresh sage backdrop, cream linen cover, warm ivory paper, herb cutouts, photographic meals and persimmon orange. STORY: hover opens a hinged book; two slow sheets turn before layered paper scenery stands up; click enters immediately. FIRST VIEWPORT: central oblique pop-up book with photographic dishes orbiting outside its protected silhouette, direct entry always available. FORM: code-led WebGL; user-pinned pop-up reference overrides direction seed 7217e8a7; only entrance changes. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->'}} />
+        <span hidden dangerouslySetInnerHTML={{__html:'<!-- THESIS: a realistic hardcover cookbook, not a paper-diorama collage. OWN-WORLD: olive linen binding, rounded spine, cream page edges, warm directional light and photographic meals. STORY: hover opens the heavy cover and slowly turns three flexible leaves; each settled spread pairs one recipe with its photo; click enters immediately. FIRST VIEWPORT: oblique physical 3D volume on a healthy sage studio stage, six contained meal photos outside its silhouette, direct entry always visible. FORM: user-pinned realistic 3D book overrides prior pop-up direction; code-led WebGL, no new page comp. FINISH: inspect page sequence and desktop/mobile, independent finish review, update design records. -->'}} />
         {children}
       </body>
     </html>

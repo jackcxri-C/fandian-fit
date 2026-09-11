@@ -1,5 +1,19 @@
 # Pop-up cookbook generated assets
 
+## 2026-09-11 replacement: book-cloth.webp
+
+Generated once with built-in imagegen, saved as book-cloth.png outside the checkout, inspected, converted to WebP and used on the real-time hardcover geometry. This is a generated material scan, not a claimed real product photograph. Older pop-up assets below are archived and no longer loaded by the entrance.
+
+Use case: photorealistic-natural
+Asset type: seamless square albedo material texture for a realistic 3D premium hardcover book cover.
+Primary request: photorealistic full-bleed material scan of muted olive/sage green premium bookbinding linen, representing a closeup 12 cm square of fabric.
+Composition/framing: orthographic top-down material scan; fabric fills every pixel; seamless and tileable on all four edges; uniform scale and sharp focus throughout.
+Materials/textures: fine densely woven cotton bookbinding fabric, realistic microscopic warp and weft fibers, tiny organic irregularities, premium tactile linen finish.
+Lighting: neutral perfectly even diffuse illumination appropriate for an albedo texture, no directional lighting, no baked shadows or highlights.
+Color palette: muted olive green approximately #41634e, with subtle natural fiber variations, never neon or nearly black.
+Constraints: exactly one square image, fully opaque.
+Avoid: writing, letters, logos, book shapes, objects, folds, creases, visible fabric edges, borders, vignette, transparency, perspective.
+
 These assets are AI-generated illustrations, not documentary food photographs. Existing meal recipe images and nutrition calculations are unchanged. New images were generated once each, inspected, then converted to WebP without pixel editing. Food atlas retains genuine alpha transparency. The fresh cover unexpectedly has soft transparent edges; it is composited over an opaque cream 3D cover.
 
 ## fresh-cover.webp — actual generation prompt
