@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {OPEN_SECONDS,PAGE_COUNT,coverProgress,pageProgress} from '../lib/cookbook-motion';
-import {fitDishOnStage} from '../lib/cookbook-clearance';
+import {dishOrbit,dishSize,coverHingeZ,BOOK_SAFE_X,BOOK_SAFE_Y} from '../lib/cookbook-stage';
 import {leafHeight,leafContent} from '../lib/cookbook-pages';
 
 export type CookbookScene={setOpen:(value:boolean)=>void;setPaused:(value:boolean)=>void;dispose:()=>void};
@@ -35,7 +35,7 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
   const key=new THREE.DirectionalLight(0xffedd6,3.1);key.position.set(-3.5,7,6);key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-7;key.shadow.camera.right=7;key.shadow.camera.top=7;key.shadow.camera.bottom=-7;key.shadow.normalBias=.018;key.shadow.bias=-.00015;key.shadow.radius=6;scene.add(key);
   const fill=new THREE.DirectionalLight(0xf0f6ea,.7);fill.position.set(5,2,3);scene.add(fill);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({color:'#435239',opacity:.21}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.85;floor.receiveShadow=true;scene.add(floor);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({color:'#435239',opacity:.21,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.85;floor.receiveShadow=true;scene.add(floor);
   const book=new THREE.Group();scene.add(book);
   function canvasTexture(draw:(c:CanvasRenderingContext2D)=>void,w=768,h=1056){
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;draw(canvas.getContext('2d')!);
@@ -63,6 +63,8 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
   }
   pageEdges(leftLines,-1);pageEdges(rightLines,1);
   const hinge=new THREE.Group();book.add(hinge);
+  const leftAssembly=new THREE.Group();leftAssembly.rotation.y=Math.PI;leftAssembly.position.z=-DEPTH/2-.07;hinge.add(leftAssembly);
+  leftAssembly.add(leftBlock,leftLines);
   block(W+.16,H+.18,.105,binding,W/2,0,0,hinge);
   const cover=canvasTexture(c=>{
     c.drawImage(cloth.image as HTMLImageElement,0,0,768,1056);
@@ -126,22 +128,45 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
   });
   const leftGeometry=new THREE.PlaneGeometry(W-.065,H-.06,SEGMENTS,6);bend(leftGeometry,0,-1);
   // Mirroring x reverses winding; render its back with mirrored UVs for readable left text.
-  const restingLeft=new THREE.Mesh(leftGeometry,new THREE.MeshStandardMaterial({map:pageTexture(0,'recipe',true),side:THREE.BackSide,roughness:.97}));restingLeft.position.z=DEPTH/2+.025;restingLeft.receiveShadow=true;book.add(restingLeft);
+  const restingLeft=new THREE.Mesh(leftGeometry,new THREE.MeshStandardMaterial({map:pageTexture(0,'recipe',true),side:THREE.BackSide,roughness:.97}));restingLeft.position.z=DEPTH/2+.025;restingLeft.receiveShadow=true;leftAssembly.add(restingLeft);
   const rightGeometry=new THREE.PlaneGeometry(W-.065,H-.06,SEGMENTS,6);bend(rightGeometry,0);
   const restingRight=new THREE.Mesh(rightGeometry,new THREE.MeshStandardMaterial({map:pageTexture(PAGE_COUNT,'photo'),roughness:.97}));restingRight.position.z=DEPTH/2+.025;restingRight.receiveShadow=true;book.add(restingRight);
   const gutterGeometry=new THREE.PlaneGeometry(.13,H-.06,8,1);
   const gutterVertices=gutterGeometry.attributes.position;
   for(let i=0;i<gutterVertices.count;i++)gutterVertices.setZ(i,DEPTH/2+.02-.055*(1-Math.abs(gutterVertices.getX(i))/.065));
   gutterGeometry.computeVertexNormals();
-  const gutter=new THREE.Mesh(gutterGeometry,paper);gutter.receiveShadow=true;book.add(gutter);
+  const gutter=new THREE.Mesh(gutterGeometry,paper);gutter.receiveShadow=true;leftAssembly.add(gutter);
   const plates=Array.from({length:6},(_,i)=>{
     const texture=dishTexture.clone();texture.repeat.set(1/3,1/2);texture.offset.set(i%3/3,1-(Math.floor(i/3)+1)/2);textures.push(texture);
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.4),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.06,toneMapped:false}));scene.add(mesh);return mesh;
   });
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let isReduced=reduced.matches,open=false,paused=false,seconds=0,orbit=0,last=0,drawn=-1,disposed=false,visible=true,cameraDistance=10.8;
   const pointer=new THREE.Vector2(),projected=new THREE.Vector3(),cameraSpace=new THREE.Vector3();
-  const silhouette={left:0,right:0,bottom:0,top:0};
-  function resize(){const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;cameraDistance=camera.aspect<.8?16.4:camera.aspect<1.2?12.6:10.8;camera.fov=camera.aspect<.8?42:36;camera.updateProjectionMatrix();drawn=-1;}
+  function poseBook(time:number,px=0,py=0){
+    const opening=coverProgress(time);hinge.rotation.y=-Math.PI*opening;hinge.position.z=coverHingeZ(opening,DEPTH);
+    spine.position.z=-.015-opening*.32;spine.scale.z=1-opening*.45;
+    book.position.set(THREE.MathUtils.lerp(-W/2,.1,opening),-.15,0);
+    book.rotation.set(THREE.MathUtils.lerp(-.48,-.72,opening)+py*.025,-.22+px*.075,-.095);
+    if(time!==drawn){sheets.forEach((sheet,i)=>{const turn=pageProgress(time,i);sheet.position.z=leafHeight(i,turn,PAGE_COUNT,DEPTH);bend(sheet.geometry,turn);});drawn=time;}
+    book.updateMatrixWorld(true);
+  }
+  function setCamera(){camera.position.set(0,1.25,cameraDistance);camera.lookAt(0,0,0);camera.updateMatrixWorld();}
+  function resize(){
+    const r=host.getBoundingClientRect();if(!r.width||!r.height)return;
+    renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;cameraDistance=camera.aspect<.8?16.4:camera.aspect<1.2?12.6:10.8;camera.fov=camera.aspect<.8?42:36;camera.updateProjectionMatrix();
+    // Reserve the entire opening/turning volume ONCE per layout, never chase the current page.
+    const sample=new THREE.Vector3(),points:THREE.Vector3[]=[];
+    for(let i=0;i<=80;i++){
+      poseBook(OPEN_SECONDS*i/80);
+      book.traverse(object=>{if(!(object instanceof THREE.Mesh))return;const p=object.geometry.attributes.position;for(let v=0;v<p.count;v++)points.push(new THREE.Vector3().fromBufferAttribute(p,v).applyMatrix4(object.matrixWorld));});
+    }
+    for(let pass=0;pass<4;pass++){
+      setCamera();let overflow=1;
+      for(const point of points){sample.copy(point).project(camera);overflow=Math.max(overflow,Math.abs(sample.x)/(BOOK_SAFE_X-.04),Math.abs(sample.y)/(BOOK_SAFE_Y-.04));}
+      if(overflow<=1)break;cameraDistance*=overflow*1.025;
+    }
+    setCamera();poseBook(seconds);drawn=-1;
+  }
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   const move=(event:PointerEvent)=>{if(event.pointerType==='touch')return;const r=host.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width-.5,(event.clientY-r.top)/r.height-.5);};
   const leave=()=>pointer.set(0,0),surface=host.parentElement!;surface.addEventListener('pointermove',move);surface.addEventListener('pointerleave',leave);
@@ -149,19 +174,13 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
     if(disposed||!visible)return;const dt=Math.min((now-(last||now))/1000,.06);last=now;
     if(!isReduced&&!paused)orbit+=dt;
     seconds=isReduced?(open?OPEN_SECONDS:0):Math.max(0,Math.min(OPEN_SECONDS,seconds+dt*(open?1:-3.2)));
-    const opening=coverProgress(seconds);hinge.rotation.y=-Math.PI*opening;hinge.position.z=THREE.MathUtils.lerp(DEPTH/2+.11,-DEPTH/2-.07,opening);
-    spine.position.z=-.015-opening*.32;spine.scale.z=1-opening*.45;gutter.visible=opening>.96;
-    leftBlock.visible=leftLines.visible=restingLeft.visible=opening>.96;
-    book.position.set(THREE.MathUtils.lerp(-W/2,.1,opening),-.15,0);
-    book.rotation.set(THREE.MathUtils.lerp(-.48,-.72,opening)+(isReduced?0:pointer.y*.025),-.22+(isReduced?0:pointer.x*.075),-.095);
-    if(seconds!==drawn){sheets.forEach((sheet,i)=>{const turn=pageProgress(seconds,i);sheet.position.z=leafHeight(i,turn,PAGE_COUNT,DEPTH);bend(sheet.geometry,turn);});drawn=seconds;}
-    camera.position.set(isReduced?0:pointer.x*.16,1.25,cameraDistance);camera.lookAt(0,0,0);camera.updateMatrixWorld();book.updateMatrixWorld(true);
-    silhouette.left=silhouette.bottom=Infinity;silhouette.right=silhouette.top=-Infinity;
-    book.traverse(object=>{if(!(object instanceof THREE.Mesh)||!object.visible||!object.parent?.visible)return;const p=object.geometry.attributes.position;for(let i=0;i<p.count;i++){projected.fromBufferAttribute(p,i).applyMatrix4(object.matrixWorld).project(camera);silhouette.left=Math.min(silhouette.left,projected.x);silhouette.right=Math.max(silhouette.right,projected.x);silhouette.bottom=Math.min(silhouette.bottom,projected.y);silhouette.top=Math.max(silhouette.top,projected.y);}});
+    poseBook(seconds,isReduced?0:pointer.x,isReduced?0:pointer.y);
+    const {hh}=dishSize(camera.aspect);
     plates.forEach((plate,i)=>{
-      const a=i*Math.PI/3+orbit*.07;plate.position.set(Math.cos(a)*4.25,Math.sin(a)*2.7+.1,Math.sin(a)*.5-.7);plate.quaternion.copy(camera.quaternion);plate.scale.setScalar(.86);
-      cameraSpace.copy(plate.position).applyMatrix4(camera.matrixWorldInverse);const hh=.7*plate.scale.x/(-cameraSpace.z*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))),hw=hh*1.55/1.4/camera.aspect;
-      projected.copy(plate.position).project(camera);const safe=fitDishOnStage(projected.x,projected.y,silhouette,hw,hh);plate.visible=!!safe;if(safe){projected.x=safe.x;projected.y=safe.y;plate.position.copy(projected.unproject(camera));}
+      const p=dishOrbit(i*Math.PI/3+orbit*.07);
+      plate.position.copy(projected.set(p.x,p.y,.98).unproject(camera));plate.quaternion.copy(camera.quaternion);
+      cameraSpace.copy(plate.position).applyMatrix4(camera.matrixWorldInverse);
+      plate.scale.setScalar(hh*2*(-cameraSpace.z)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/1.4);
     });
     renderer.render(scene,camera);
   }
