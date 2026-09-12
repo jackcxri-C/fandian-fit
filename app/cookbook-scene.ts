@@ -82,23 +82,23 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
   function pageTexture(index:number,kind:'photo'|'recipe',reverse=false){
     const dish=dishes[index%dishes.length];
     const texture=canvasTexture(c=>{
-      c.fillStyle='#faf4e6';c.fillRect(0,0,768,1056);
+      c.fillStyle='#f0e5cf';c.fillRect(0,0,768,1056);
       // Binding shading belongs to the printed leaf and follows it while it curls.
       const shade=c.createLinearGradient(0,0,80,0);shade.addColorStop(0,'#72664c27');shade.addColorStop(1,'#72664c00');c.fillStyle=shade;c.fillRect(0,0,80,1056);
-      c.fillStyle='#64705a';c.font='19px Georgia';c.fillText('FAN DIAN   /   好好吃饭',56,69);
+      c.fillStyle='#42503e';c.font='22px Georgia';c.fillText('FAN DIAN   /   好好吃饭',56,69);
       c.strokeStyle='#c8bda5';c.beginPath();c.moveTo(56,92);c.lineTo(712,92);c.stroke();
       if(kind==='photo'){
         const img=dishTexture.image as HTMLImageElement,sw=img.width/3,sh=img.height/2;
         c.drawImage(img,(index%3)*sw,Math.floor(index%6/3)*sh,sw,sh,24,192,720,630);
         c.textAlign='center';c.font='40px "SimSun",serif';c.fillStyle='#314232';c.fillText(dish.name,384,872);c.font='16px Georgia';c.fillText(dish.sub,384,918);
       }else{
-        c.fillStyle='#314232';c.font='46px "SimSun",serif';c.fillText(dish.name,56,176);
-        c.fillStyle='#78806a';c.font='17px Georgia';c.fillText(dish.sub,56,214);
-        c.font='28px "SimSun",serif';c.fillStyle='#a15b39';c.fillText('食材',56,326);
-        c.fillStyle='#4e5546';c.font='25px "SimSun",serif';dish.ingredients.forEach((line,i)=>c.fillText(line,56,384+i*42));
-        c.font='28px "SimSun",serif';c.fillStyle='#a15b39';c.fillText('做法',56,550);
-        c.font='23px "SimSun",serif';c.fillStyle='#4e5546';dish.steps.forEach((line,i)=>{c.fillText(String(i+1).padStart(2,'0'),56,614+i*83);c.fillText(line,105,614+i*83);});
-        c.font='19px "SimSun",serif';c.fillStyle='#777e6b';c.fillText('进入食谱，查看完整用量与营养估算。',56,938);
+        c.fillStyle='#203426';c.font='600 68px "SimSun",serif';c.fillText(dish.name,56,190);
+        c.fillStyle='#435143';c.font='22px Georgia';c.fillText(dish.sub,56,234);
+        c.font='600 42px "SimSun",serif';c.fillStyle='#914326';c.fillText('食材',56,334);
+        c.fillStyle='#273a2b';c.font='38px "SimSun",serif';dish.ingredients.forEach((line,i)=>c.fillText(line,56,402+i*62));
+        c.font='600 42px "SimSun",serif';c.fillStyle='#914326';c.fillText('做法',56,584);
+        c.font='34px "SimSun",serif';c.fillStyle='#273a2b';dish.steps.forEach((line,i)=>{c.fillStyle='#914326';c.fillText(String(i+1).padStart(2,'0'),56,658+i*92);c.fillStyle='#273a2b';c.fillText(line.length>17?`${line.slice(0,17)}…`:line,126,658+i*92);});
+        c.font='22px "SimSun",serif';c.fillStyle='#465343';c.fillText('进入食谱，查看完整用量与营养估算。',56,962);
       }
       c.textAlign='right';c.fillStyle='#7d816f';c.font='17px Georgia';c.fillText(String(index*2+(kind==='recipe'?1:2)).padStart(2,'0'),706,1010);
     });
@@ -140,7 +140,7 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
     const texture=dishTexture.clone();texture.repeat.set(1/3,1/2);texture.offset.set(i%3/3,1-(Math.floor(i/3)+1)/2);textures.push(texture);
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.4),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.06,toneMapped:false}));scene.add(mesh);return mesh;
   });
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let isReduced=reduced.matches,open=false,paused=false,seconds=0,orbit=0,last=0,drawn=-1,disposed=false,visible=true,cameraDistance=10.8;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let isReduced=reduced.matches,open=false,paused=false,seconds=0,orbit=0,last=0,drawn=-1,disposed=false,visible=true,cameraDistance=7.5;
   const pointer=new THREE.Vector2(),projected=new THREE.Vector3(),cameraSpace=new THREE.Vector3();
   function poseBook(time:number,px=0,py=0){
     const opening=coverProgress(time);hinge.rotation.y=-Math.PI*opening;hinge.position.z=coverHingeZ(opening,DEPTH);
@@ -153,7 +153,7 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
   function setCamera(){camera.position.set(0,1.25,cameraDistance);camera.lookAt(0,0,0);camera.updateMatrixWorld();}
   function resize(){
     const r=host.getBoundingClientRect();if(!r.width||!r.height)return;
-    renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;cameraDistance=camera.aspect<.8?16.4:camera.aspect<1.2?12.6:10.8;camera.fov=camera.aspect<.8?42:36;camera.updateProjectionMatrix();
+    renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;cameraDistance=camera.aspect<.8?12.1:camera.aspect<1.2?9.5:7.5;camera.fov=camera.aspect<.8?42:36;camera.updateProjectionMatrix();
     // Reserve the entire opening/turning volume ONCE per layout, never chase the current page.
     const sample=new THREE.Vector3(),points:THREE.Vector3[]=[];
     for(let i=0;i<=80;i++){
@@ -165,6 +165,9 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
       for(const point of points){sample.copy(point).project(camera);overflow=Math.max(overflow,Math.abs(sample.x)/(BOOK_SAFE_X-.04),Math.abs(sample.y)/(BOOK_SAFE_Y-.04));}
       if(overflow<=1)break;cameraDistance*=overflow*1.025;
     }
+    // The full sampled volume includes several edge-on leaf vertices that are not visible
+    // together. A restrained final push-in restores the physical scale of the hero object.
+    cameraDistance*=.76;
     setCamera();poseBook(seconds);drawn=-1;
   }
   const observer=new ResizeObserver(resize);observer.observe(host);resize();

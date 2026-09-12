@@ -6,7 +6,7 @@ import {mealClock,recommend,playbackReducer,playbackInteracting,canAutoAdvance,f
 import {classicRecipes,recipes,type Recipe} from '@/lib/recipes';
 import {fitnessGoals,goalRange,goalRecipes,type FitnessGoal} from '@/lib/fitness-goals';
 
-export function MealGallery({busy,renderCard}:{busy:boolean;renderCard:(dish:Recipe,index:number)=>ReactNode}){
+export function MealGallery({busy,favoriteIds,renderCard}:{busy:boolean;favoriteIds:ReadonlySet<string>;renderCard:(dish:Recipe,index:number)=>ReactNode}){
   const [now,setNow]=useState<Date|null>(null),[planDate,setPlanDate]=useState<Date|null>(null);
   const [goal,setGoal]=useState<FitnessGoal>('cut'),[filter,setFilter]=useState<MealFilter>('all');
   const [menu,setMenu]=useState<Recipe[]>([]),[catalogOpen,setCatalogOpen]=useState(12);
@@ -39,7 +39,7 @@ export function MealGallery({busy,renderCard}:{busy:boolean;renderCard:(dish:Rec
   function move(direction:number){dispatch('manual');if(direction<0)api?.scrollPrev();else api?.scrollNext();}
   function changeGoal(next:FitnessGoal){dispatch('manual');setGoal(next);setFilter('all');setCatalogOpen(12);updateMenu(new Date(),next,'all',false);const item=fitnessGoals.find(g=>g.id===next);setAnnouncement(`${item?.title}已切换，${goalRecipes(recipes,next).length} 道菜谱可选`);}
   function changeFilter(next:MealFilter){dispatch('manual');setFilter(next);updateMenu(new Date(),goal,next,false);const item=filters.find(f=>f.id===next);setAnnouncement(`${item?.label}已筛选`);}
-  const plan=planDate?mealClock(planDate):null,activeGoal=fitnessGoals.find(item=>item.id===goal)!;const pool=goalRecipes(recipes,goal),range=goalRange(pool);const beijingISO=now?new Date(now.getTime()+8*3600000).toISOString().replace('Z','+08:00'):undefined;
+  const plan=planDate?mealClock(planDate):null,activeGoal=fitnessGoals.find(item=>item.id===goal)!;const pool=goalRecipes(recipes,goal),range=goalRange(pool),favoriteRecipes=recipes.filter(recipe=>favoriteIds.has(recipe.id));const beijingISO=now?new Date(now.getTime()+8*3600000).toISOString().replace('Z','+08:00'):undefined;
   const status=reduced?'已跟随系统，使用手动浏览':!playback.enabled?'已暂停':running?'每 3 秒切换一道':playback.hovered?'鼠标移开后继续':'操作中暂缓';
   return <section ref={surface} className="recommendations" aria-labelledby="daily-title">
     <div className="section-heading"><div><p className="beijing-time"><span className="live-dot"/>北京时间 <time dateTime={beijingISO}>{now?mealClock(now).day.replaceAll('-',' / ')+' · '+mealClock(now).time:'正在同步'}</time></p><h1 id="daily-title">今天，为哪个目标好好吃饭？</h1></div><span className="daily-label">实时推荐 · {plan?.title??'正在同步'}</span></div>
@@ -54,6 +54,7 @@ export function MealGallery({busy,renderCard}:{busy:boolean;renderCard:(dish:Rec
       <div className="gallery-controls"><div className="gallery-progress"><span className="gallery-count">{String(position+1).padStart(2,'0')} <span>/ {String(menu.length).padStart(2,'0')}</span></span><span className="playback-status">{status}</span></div><div className="gallery-buttons"><button type="button" onClick={()=>move(-1)} aria-label="上一道菜"><ArrowLeft size={19}/></button><button type="button" className="autoplay-button" disabled={reduced} onClick={()=>dispatch(playback.enabled?'pause':'start')} aria-label={playback.enabled?'暂停自动轮播':'开启自动轮播'}>{playback.enabled&&!reduced?<Pause size={16}/>:<Play size={16}/>}<span>{reduced?'手动浏览':playback.enabled?'暂停轮播':'自动轮播'}</span></button><button type="button" onClick={()=>move(1)} aria-label="下一道菜"><ArrowRight size={19}/></button></div></div>
     </div>
     <p className="menu-footnote">每半小时按北京时间更新推荐；保留正在看的菜，优先减少本次浏览中的重复。营养为每份粗略估算，三种目标不是个人饮食处方。</p>
+    <section id="favorites" className="favorites-catalog" aria-labelledby="favorites-title"><div className="catalog-heading"><div><h2 id="favorites-title">我的收藏</h2><p>保存在当前浏览器，下一顿可以直接回来找。</p></div><span>{favoriteRecipes.length} 道</span></div>{favoriteRecipes.length?<div className="fitness-grid">{favoriteRecipes.map((dish,index)=><div key={dish.id}>{renderCard(dish,index+6)}</div>)}</div>:<div className="favorites-empty"><p>还没有收藏菜品</p><span>看到想吃的菜，点图片右上角的心形即可留在这里。</span></div>}</section>
     <section className="goal-catalog" aria-labelledby="catalog-title"><div className="catalog-heading"><div><p className="eyebrow">完整浏览</p><h2 id="catalog-title">{activeGoal.title}的 30 道目标餐</h2></div><span>已显示 {Math.min(catalogOpen,pool.length)} / {pool.length}</span></div><div className="fitness-grid">{pool.slice(0,catalogOpen).map((dish,index)=><div key={dish.id}>{renderCard(dish,index+6)}</div>)}</div>{catalogOpen<pool.length&&<button className="load-more" type="button" onClick={()=>setCatalogOpen(value=>Math.min(value+12,pool.length))}>再看 12 道</button>}</section>
     <details className="classic-catalog"><summary>原来的家常菜谱 · 24 道</summary><p>这些菜保留在菜谱库里，但没有强行归入三个训练目标；营养与图片同样仅作家常参考。</p><div className="classic-grid">{classicRecipes.map((dish,index)=><div key={dish.id}>{renderCard(dish,index+6)}</div>)}</div></details>
   </section>;
