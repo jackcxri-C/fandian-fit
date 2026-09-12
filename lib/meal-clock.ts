@@ -3,12 +3,17 @@ export type MealPeriod='breakfast'|'lunch'|'afternoon'|'dinner'|'night';
 export type MealFilter='all'|'breakfast'|'quick'|'complete'|'protein'|'vegetables';
 export const filters:{id:MealFilter;label:string}[]=[{id:'all',label:'此刻推荐'},{id:'breakfast',label:'早餐'},{id:'quick',label:'15 分钟内'},{id:'complete',label:'含主食'},{id:'protein',label:'蛋白质 ≥25g'},{id:'vegetables',label:'蔬菜与汤'}];
 const labels:Record<MealPeriod,string>={breakfast:'早饭，想吃点什么？',lunch:'午饭，想吃点什么？',afternoon:'给晚饭找点灵感',dinner:'晚饭，想吃点什么？',night:'慢慢挑，留一道明天吃'};
+const beijingFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function beijingParts(date:Date){
+  const values=Object.fromEntries(beijingFormatter.formatToParts(date).filter(part=>part.type!=='literal').map(part=>[part.type,part.value]));
+  return {day:`${values.year}-${values.month}-${values.day}`,hour:Number(values.hour),minute:Number(values.minute)};
+}
 export function mealClock(date:Date) {
-  const beijing=new Date(date.getTime()+8*3600000),hour=beijing.getUTCHours(),minute=beijing.getUTCMinutes();
-  const day=beijing.toISOString().slice(0,10),slot=Math.floor((hour*60+minute)/30);
+  const {day,hour,minute}=beijingParts(date),slot=Math.floor((hour*60+minute)/30);
   const period:MealPeriod=hour<5?'night':hour<10?'breakfast':hour<14?'lunch':hour<17?'afternoon':hour<21?'dinner':'night';
   return {day,period,slot,key:day+'-'+slot,title:labels[period],time:String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0'),nextChange:new Date((Math.floor(date.getTime()/1800000)+1)*1800000)};
 }
+export function beijingDateTime(date:Date){const {day,hour,minute}=beijingParts(date);return `${day}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00+08:00`;}
 function hash(value:string){let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 export function mealOrder<T extends{id:string}>(items:readonly T[],date:Date):T[]{
   const {key}=mealClock(date);
@@ -36,7 +41,8 @@ export function recommend(items:readonly Recipe[],date:Date,options:{filter?:Mea
     const score=(r:Recipe)=>{
       const recentIndex=recent.lastIndexOf(r.id);
       const repeatPenalty=recentIndex<0?0:1000+(recentIndex+1)*20;
-      const categoryPenalty=selected.filter(s=>s.category===r.category).length*180;
+      const sameFormat=selected.filter(s=>s.format&&s.format===r.format).length;
+      const categoryPenalty=r.format?sameFormat*280:selected.filter(s=>s.category===r.category).length*180;
       const breakfast=matchesFilter(r,'breakfast');
       const fit=filter!=='all'?0:period==='breakfast'?(breakfast?0:350):period==='night'?(r.minutes<=15?0:100):(breakfast?220:0);
       return repeatPenalty+categoryPenalty+fit+(hash(key+':'+round+':'+r.id)%100);

@@ -41,6 +41,37 @@ Constraints: Actual PNG alpha transparency. No text. No food plates. No cartoon 
 
 Result: 2172 × 724, three equal square cells rather than the requested approximate 4:1 atlas. Layers are separate with transparent gutters and arch opening. Live meshes provide folding and depth; the images alone are flat textures.
 
+## 2026-09-12 expansion: fitness-sheet-11.webp through fitness-sheet-20.webp
+
+Generated with the built-in image generator as ten square 3×3 sprite sheets. The generated PNG masters were visually inspected, then converted to 1254 × 1254 WebP without pixel editing. Each row-major cell maps to one new recipe in the 180-recipe fitness menu.
+
+### Shared generation prompt
+
+Use case: photorealistic-natural
+Asset type: square website food sprite sheet for precise CSS object-position cropping
+Primary request: Create one single square master photograph containing exactly nine distinct home-style fitness meals in a strict 3×3 grid. Each grid cell contains exactly one independent finished dish, following the row-major order listed below from left to right, top to bottom.
+Scene/backdrop: the same pale warm-gray stone countertop in every cell, with only hairline-thin pale warm-gray separators between cells
+Style/medium: photorealistic natural food photography; realistic home cooking elevated with restrained, appetizing plating; believable ingredients and textures; not illustration, not collage cutouts, not CGI
+Composition/framing: perfectly square canvas; exactly three equal rows and three equal columns; consistent overhead camera and scale; one complete plate, bowl, ramekin, wrap, toast, skewer serving, or baking dish centered in each cell; every vessel and all food fully contained inside its own cell with safe padding for clean single-cell cropping; no outer decorative frame
+Lighting/mood: unified soft natural side light, gentle realistic shadows, fresh and wholesome, neutral true-to-life color
+Color palette: warm neutrals with natural colors from the foods
+Materials/textures: realistic ceramic plates and bowls, pale stone grain, moist proteins, crisp vegetables, visible whole grains
+Constraints: exactly 9 cells and exactly 9 dishes; preserve the stated order; unmistakably different food in each cell; only extremely thin straight separators; no text, letters, numbers, labels, logos, brands, watermark, people, hands, utensils, cutlery, napkins, cups, packaging, or decorative props; no plate, bowl, food, garnish, sauce, shadow, or object may cross a cell boundary; no cropped vessels; no merged cells; no extra panels; no duplicate dishes.
+Avoid: thick borders, rounded card frames, captions, stickers, menus, infographic styling, dramatic studio gloss, excessive garnish, clutter, tilted grid, uneven cells.
+
+### Per-sheet row-major dish lists
+
+- `fitness-sheet-11`: 酸奶香草鸡肉土豆沙拉；番茄虾仁烤蛋盅；金枪鱼玉米生菜杯；鸡胸藜麦彩蔬沙拉；鳕鱼南瓜暖沙拉；牛肉生菜全麦卷；虾仁土豆蔬菜饼；鸡丝燕麦蔬菜粥；火鸡南瓜烤蔬盘。
+- `fitness-sheet-12`: 鲈鱼玉米番茄汤；豆腐毛豆生菜沙拉；鸡胸蘑菇全麦吐司；虾仁藜麦酿彩椒；番茄鳕鱼蔬菜锅；金枪鱼土豆蛋沙拉；里脊芦笋小串餐；鸡胸菜花暖沙拉；虾仁菠菜蛋卷。
+- `fitness-sheet-13`: 鳕鱼全麦卷饼；牛肉冬瓜番茄汤；火鸡玉米蔬菜杯；三文鱼黄瓜荞麦冷面；豆腐鸡蛋番茄锅；鸡胸红薯生菜船；虾仁南瓜蒸蛋；鲈鱼芦笋烤土豆；毛豆豆腐全麦夹饼。
+- `fitness-sheet-14`: 鸡肉蔬菜荞麦汤；牛肉番茄生菜卷；金枪鱼彩蔬全麦脆杯；牛肉芝士烤土豆；鸡腿燕麦咸松饼；三文鱼牛油果全麦卷；虾仁奶香意面焗；鸡胸鹰嘴豆烤饼；牛肉土豆番茄浓汤。
+- `fitness-sheet-15`: 火鸡鸡蛋早餐三明治；豆腐毛豆芝麻拌面；鸡腿南瓜藜麦烤盘；金枪鱼玉米意面沙拉；牛肉彩椒芝士卷；三文鱼土豆早餐饼；虾仁鸡蛋燕麦粥；鸡胸番茄焗意面；里脊玉米生菜夹饼。
+- `fitness-sheet-16`: 鳕鱼豆腐味噌汤面；鸡腿蘑菇芝士焗饭；牛肉鹰嘴豆酿彩椒；火鸡藜麦蔬菜煎饼；三文鱼毛豆紫菜饭团；虾仁豆腐番茄炖锅；希腊酸奶香蕉燕麦杯；牛肉蘑菇全麦薄饼；豆腐毛豆南瓜焗盘。
+- `fitness-sheet-17`: 鸡腿红薯花生沙拉；金枪鱼鸡蛋土豆盒；虾仁玉米烩意面；里脊鸡蛋糙米饭团；鸡胸鹰嘴豆浓咖喱饭；牛肉燕麦咸粥；鸡胸凯撒风全麦沙拉；虾仁南瓜藜麦浓汤；牛肉彩椒全麦薄饼。
+- `fitness-sheet-18`: 豆腐毛豆荞麦冷面；鳕鱼土豆蔬菜烤盘；火鸡鸡蛋牛油果吐司；三文鱼玉米生菜沙拉；鸡腿番茄小米炖锅；虾仁豆腐蔬菜蒸蛋；牛肉鹰嘴豆番茄汤；鸡胸燕麦蔬菜煎饼；鲈鱼红薯生菜船。
+- `fitness-sheet-19`: 金枪鱼土豆番茄盅；里脊玉米芦笋小串；酸奶香草鸡肉卷；三文鱼蘑菇荞麦汤；豆腐毛豆南瓜暖沙拉；虾仁鸡蛋全麦早餐杯；牛肉土豆芝士焗盘；鸡腿藜麦酿彩椒；金枪鱼鹰嘴豆沙拉。
+- `fitness-sheet-20`: 鳕鱼玉米番茄浓汤；火鸡蘑菇燕麦咸粥；鲈鱼蔬菜糙米饭团；鸡胸花菜咖喱烤盘；虾仁毛豆意面沙拉；里脊番茄全麦夹饼；豆腐鸡蛋南瓜煎饼；三文鱼牛油果吐司；牛肉蔬菜荞麦锅。
+
 ## cinematic-dishes.webp — actual generation prompt
 
 Use case: product-mockup

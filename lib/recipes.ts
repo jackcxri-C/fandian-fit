@@ -1,26 +1,48 @@
 import {createExtraRecipes} from './extra-recipes.ts';
 import {createFitnessRecipes} from './fitness-recipes.ts';
-export type Ingredient = { name: string; grams: number; note?: string; protein: number; carbs: number; fat: number };
-export type Recipe = { id: string; name: string; description: string; minutes: number; prep: number; servings: number; category: string; image: string; imageTile?: number; goal?:'cut'|'gain'|'balance'; imageCredit: string; imageSource?: string; license?: string; ingredients: Ingredient[]; steps: { title: string; body: string }[]; tip: string; allergens: string; riceIncluded: boolean };
+export type Ingredient = { name: string; grams: number; note?: string; referenceKey: string; protein: number; carbs: number; fat: number };
+export type Recipe = { id: string; name: string; description: string; minutes: number; prep: number; servings: number; category: string; format?:string; image: string; imageTile?: number; goal?:'cut'|'gain'|'balance'; imageCredit: string; imageSource?: string; license?: string; ingredients: Ingredient[]; steps: { title: string; body: string }[]; tip: string; allergens: string; riceIncluded: boolean };
 // Approximate reference macros per 100 g, not laboratory/brand-specific data.
 export const food = {
-  tomato:[0.9,3.9,0.2], egg:[12.6,0.7,9.5], oil:[0,0,100], sugar:[0,100,0], scallion:[1.8,7.3,0.2],
-  chicken:[22.5,0,2.6], peanut:[25.8,16.1,49.2], soy:[8,5,0.6], starch:[0,86,0], vinegar:[0,1,0],
-  garlic:[6.4,33,0.5], ginger:[1.8,17.8,0.8], chili:[12,50,14], tofu:[8,2,4.8], beef:[21,0,10],
-  beanPaste:[7,18,6], pepper:[10,40,10], riceCooked:[2.7,28.2,0.3], shrimp:[20,0.2,0.5],
-  peas:[5.4,14,0.4], carrot:[0.9,9.6,0.2], onion:[1.1,9.3,0.1], potato:[2,17,0.1],
-  curry:[5,45,30], riceDry:[7,80,0.7], pastaDry:[13,72,1.5], cheese:[36,3,26], salt:[0,0,0], water:[0,0,0],
-  bread:[10,43,4], oats:[13,66,7], milk:[3.2,4.8,3.3], yogurt:[3.5,5,3], banana:[1.1,23,0.3],
-  corn:[3.3,19,1.4], noodles:[10,72,1.5], broccoli:[2.8,6.6,0.4], salmon:[20,0,13],
-  mushroom:[2.2,5,0.3], wintermelon:[0.4,2.6,0.2], spinach:[2.9,3.6,0.4], bokchoy:[1.5,2.2,0.2],
-  pumpkin:[1,6.5,0.1], cucumber:[0.7,3.6,0.1], bellpepper:[1,6,0.3], lettuce:[1.4,2.9,0.2], wrap:[9,50,7],
-  brownRice:[7.5,76,2.7], quinoa:[14,64,6], soba:[12,70,2], millet:[11,73,4], sweetPotato:[1.6,20,0.1],
-  pork:[21.5,0,5], turkey:[24,0,2], chickenThigh:[19,0,7], cod:[18,0,0.7], bass:[19,0,3],
-  tuna:[25,0,1], edamame:[12,9,5], chickpea:[8.9,27,2.6], asparagus:[2.2,3.9,0.1], cauliflower:[1.9,5,0.3],
-  lemon:[0.4,7,0.2], cumin:[18,44,22], herb:[3,7,0.8], sesame:[18,23,50], curryPowder:[14,58,14],
+  tomato:[0.88,3.89,0.2], egg:[12.56,0.72,9.51], oil:[0,0,100], sugar:[0,100,0], scallion:[1.8,7.3,0.2],
+  chicken:[22.5,0,2.62], peanut:[24.35,21.26,49.66], soy:[8.14,4.93,0.57], starch:[0,86,0], vinegar:[0,1,0],
+  garlic:[6.4,33,0.5], ginger:[1.8,17.8,0.8], chili:[12,50,14], tofu:[8.08,1.87,4.78], beef:[23.49,0,3.34],
+  beanPaste:[7,18,6], pepper:[10,40,10], riceCooked:[2.69,28.17,0.28], shrimp:[20.1,0,0.51],
+  peas:[5.4,14,0.4], carrot:[0.93,9.58,0.24], onion:[1.1,9.34,0.1], potato:[2.05,17.49,0.09],
+  curry:[5,45,30], riceDry:[7.13,79.95,0.66], pastaDry:[13.04,74.67,1.51], cheese:[35.75,3.22,25], salt:[0,0,0], water:[0,0,0],
+  bread:[12.45,42.71,3.5], oats:[16.89,66.27,6.9], milk:[3.2,4.8,3.3], yogurt:[3.5,5,3], banana:[1.09,22.84,0.33],
+  corn:[3.27,18.7,1.35], noodles:[10,72,1.5], broccoli:[2.82,6.64,0.37], salmon:[20.42,0,13.42],
+  mushroom:[2.24,6.79,0.49], wintermelon:[0.4,3,0.2], spinach:[2.86,3.63,0.39], bokchoy:[1.5,2.18,0.2],
+  pumpkin:[1,6.5,0.1], cucumber:[0.65,3.63,0.11], bellpepper:[0.99,6.03,0.3], lettuce:[1.36,2.87,0.15], wrap:[9.76,45.89,9.76],
+  brownRice:[7.54,76.25,3.2], quinoa:[14.12,64.16,6.07], soba:[12,70,2], millet:[11.02,72.85,4.22], sweetPotato:[1.57,20.12,0.05],
+  pork:[20.95,0,2.17], turkey:[23.34,0,2.33], chickenThigh:[19.66,0,4.12], cod:[17.81,0,0.67], bass:[18.86,0,3.69],
+  tuna:[25.51,0,0.82], edamame:[11.91,8.91,5.2], chickpea:[8.86,27.42,2.59], asparagus:[2.2,3.88,0.12], cauliflower:[1.92,4.97,0.28],
+  lemon:[0.4,7,0.2], cumin:[18,44,22], herb:[3,7,0.8], sesame:[17.73,23.45,49.67], curryPowder:[14,58,14],
+  avocado:[2,8.53,14.66], greekYogurt:[10.19,3.6,0.39], blueberry:[0.74,14.49,0.33], miso:[12.79,25.37,6.01],
+  seaweed:[31.8,52.4,4.01], cinnamon:[4,80.6,1.2],
 } satisfies Record<string, number[]>;
+export type NutritionReference={source:'USDA-FDC'|'proxy';sourceId?:number;basis:string;checkedAt:'2026-09-12'};
+const fdc=(sourceId:number,basis:string):NutritionReference=>({source:'USDA-FDC',sourceId,basis,checkedAt:'2026-09-12'});
+const proxy=(basis:string):NutritionReference=>({source:'proxy',basis,checkedAt:'2026-09-12'});
+export const foodReferences:Record<keyof typeof food,NutritionReference>={
+  tomato:fdc(170457,'生，可食部分'),egg:fdc(171287,'生，去壳'),oil:fdc(172370,'大豆油代理'),sugar:proxy('白砂糖通用值'),scallion:proxy('生鲜小葱代理'),
+  chicken:fdc(171077,'生，去皮去骨纯肉'),peanut:fdc(173806,'干烤无盐'),soy:fdc(174277,'shoyu 生抽代理；包装优先'),starch:proxy('淀粉通用代理'),vinegar:proxy('香醋低能量代理；包装优先'),
+  garlic:proxy('生蒜代理'),ginger:proxy('生姜代理'),chili:proxy('干辣椒代理'),tofu:fdc(172476,'硫酸钙凝固普通豆腐代理'),beef:fdc(171743,'生，上后腿，去可见脂肪'),
+  beanPaste:proxy('豆瓣酱品牌代理；包装优先'),pepper:proxy('干香辛料代理'),riceCooked:fdc(168935,'长粒熟米饭'),shrimp:fdc(175179,'生，混合品种'),peas:proxy('豌豆可食部分代理'),
+  carrot:fdc(170393,'生，可食部分'),onion:fdc(170000,'生，可食部分'),potato:fdc(170026,'生，带皮可食部分'),curry:proxy('咖喱块品牌代理；包装优先'),riceDry:fdc(169756,'生，长粒大米干重'),
+  pastaDry:fdc(168927,'干意大利面'),cheese:fdc(170848,'帕尔马干酪代理；包装优先'),salt:proxy('食盐，宏量营养为零'),water:proxy('饮用水，宏量营养为零'),bread:fdc(172688,'商业全麦吐司代理；包装优先'),
+  oats:fdc(169705,'原味燕麦干重'),milk:proxy('全脂牛奶代理；包装优先'),yogurt:proxy('原味酸奶代理；包装优先'),banana:fdc(173944,'生，去皮可食部分'),corn:fdc(169998,'生甜玉米粒，可食部分'),
+  noodles:proxy('挂面品牌代理；包装优先'),broccoli:fdc(170379,'生，可食部分'),salmon:fdc(175167,'生，大西洋养殖三文鱼代理'),mushroom:fdc(169242,'生鲜香菇'),wintermelon:fdc(170069,'生冬瓜代理'),
+  spinach:fdc(168462,'生，可食部分'),bokchoy:fdc(170390,'生小青菜代理'),pumpkin:fdc(168448,'生，可食部分'),cucumber:fdc(168409,'生，可食部分'),bellpepper:fdc(170108,'生红彩椒代理'),
+  lettuce:fdc(169249,'生绿叶生菜'),wrap:fdc(174081,'商业全麦卷饼代理；包装优先'),brownRice:fdc(169703,'生，长粒糙米干重'),quinoa:fdc(168874,'未烹调藜麦干重'),soba:proxy('荞麦面品牌代理；包装优先'),
+  millet:fdc(169702,'生小米干重'),sweetPotato:fdc(168482,'生，可食部分'),pork:fdc(168249,'生猪里脊可分离瘦肉'),turkey:fdc(174515,'生火鸡胸纯肉'),chickenThigh:fdc(173627,'生，去皮鸡腿纯肉'),
+  cod:fdc(171955,'生大西洋鳕鱼代理'),bass:fdc(174184,'生淡水鲈鱼混合品种代理'),tuna:fdc(171986,'水浸罐头，沥干，无盐代理'),edamame:fdc(168411,'冷冻后熟制毛豆仁'),chickpea:fdc(173757,'水煮无盐熟鹰嘴豆'),
+  asparagus:fdc(168389,'生，可食部分'),cauliflower:fdc(169986,'生，可食部分'),lemon:proxy('柠檬汁代理'),cumin:proxy('孜然粉低用量代理'),herb:proxy('鲜欧芹代理'),
+  sesame:fdc(170150,'芝麻籽'),curryPowder:proxy('咖喱粉品牌代理；包装优先'),avocado:fdc(171705,'生，商品平均'),greekYogurt:fdc(170894,'原味脱脂希腊酸奶；包装优先'),blueberry:fdc(171711,'生，可食部分'),
+  miso:fdc(172442,'味噌品牌代理；包装优先'),seaweed:fdc(2709988,'干海藻/紫菜代理；包装优先'),cinnamon:proxy('肉桂粉低用量代理'),
+};
 export function i(name: string, grams: number, key: keyof typeof food, note?: string): Ingredient {
-  const [protein, carbs, fat] = food[key]; return { name, grams, note, protein, carbs, fat };
+  const [protein, carbs, fat] = food[key]; return { name, grams, note, referenceKey:key, protein, carbs, fat };
 }
 export const originalRecipes: Recipe[] = [
   {id:'tomato-eggs',name:'番茄炒蛋',description:'番茄的酸甜，刚好裹住鸡蛋的柔软。',minutes:15,prep:5,servings:2,category:'家常快手',image:'/images/tomato-eggs.webp',imageCredit:'AI 生成菜品示意图 · 非实拍',riceIncluded:false,allergens:'鸡蛋',
@@ -48,7 +70,8 @@ export const classicRecipes:Recipe[]=[...originalRecipes,...createExtraRecipes()
   return {...recipe,image:`/images/food-sheet-${sheet+1}.webp`,imageTile:tile,imageSource:undefined,license:undefined,imageCredit:'AI 生成菜品示意图 · 非实拍',
     ...(recipe.id==='fried-rice'?{tip:'米饭用量是熟重。示意图不用于判断份量，实际配料以清单为准。'}:{})};
 });
-export const recipes:Recipe[]=[...classicRecipes,...createFitnessRecipes()];
+export const fitnessRecipes:Recipe[]=createFitnessRecipes();
+export const recipes:Recipe[]=[...classicRecipes,...fitnessRecipes];
 export function nutrition(recipe: Recipe) {
   const totals = recipe.ingredients.reduce((acc, item) => ({protein:acc.protein+item.protein*item.grams/100,carbs:acc.carbs+item.carbs*item.grams/100,fat:acc.fat+item.fat*item.grams/100}),{protein:0,carbs:0,fat:0});
   return { protein:Math.round(totals.protein/recipe.servings),carbs:Math.round(totals.carbs/recipe.servings),fat:Math.round(totals.fat/recipe.servings),kcal:Math.round((totals.protein*4+totals.carbs*4+totals.fat*9)/recipe.servings/10)*10 };
