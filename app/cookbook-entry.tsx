@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Pause,Play} from 'lucide-react';
 import type {CookbookScene} from './cookbook-scene';
 
@@ -11,18 +11,25 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
   const [paused,setPaused]=useState(false);
   const [touch,setTouch]=useState(false);
   const openIntent=useRef(false);
-  useEffect(()=>{
-    let gone=false;
-    setTouch(window.matchMedia('(hover: none)').matches);
-    import('./cookbook-scene').then(async({createCookbookScene})=>{
-      if(gone||!mount.current)return;
-      try{const instance=await createCookbookScene(mount.current);if(gone){instance.dispose();return;}scene.current=instance;instance.setOpen(openIntent.current);setStatus('ready');}
-      catch{if(!gone)setStatus('fallback');}
-    }).catch(()=>{if(!gone)setStatus('fallback');});
-    return()=>{gone=true;scene.current?.dispose();scene.current=null;};
+  const mounted=useRef(false);
+  const started=useRef(false);
+  const startScene=useCallback(()=>{
+    if(started.current||!mounted.current||!mount.current)return;
+    started.current=true;
+    const host=mount.current;
+    void import('./cookbook-scene').then(async({createCookbookScene})=>{
+      if(!mounted.current)return;
+      try{const instance=await createCookbookScene(host);if(!mounted.current){instance.dispose();return;}scene.current=instance;instance.setOpen(openIntent.current);setStatus('ready');}
+      catch{if(mounted.current)setStatus('fallback');}
+    }).catch(()=>{if(mounted.current)setStatus('fallback');});
   },[]);
-  function preview(value:boolean){openIntent.current=value;setOpened(value);scene.current?.setOpen(value);}
-  function activate(){if(touch&&!opened&&status==='ready')preview(true);else onEnter();}
+  useEffect(()=>{
+    mounted.current=true;
+    setTouch(window.matchMedia('(hover: none)').matches);
+    return()=>{mounted.current=false;scene.current?.dispose();scene.current=null;};
+  },[startScene]);
+  function preview(value:boolean){openIntent.current=value;setOpened(value);if(value)startScene();scene.current?.setOpen(value);}
+  function activate(){if(touch&&!opened)preview(true);else onEnter();}
   return <main className="cookbook-entry fresh-entry" aria-labelledby="entry-title">
     <header className="entry-header"><span className="entry-brand">饭点<span>FAN DIAN</span></span><button type="button" onClick={onEnter}>直接选餐<ArrowUpRight size={18}/></button></header>
     <h1 id="entry-title" className="sr-only">饭点 · 翻开你的健身食谱</h1>

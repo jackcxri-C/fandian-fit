@@ -6,6 +6,7 @@ import { ArrowUpRight, ArrowLeft, Clock3, Utensils, Flame, Users, Heart, ListChe
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { nutrition, fitnessRecipes, type Recipe } from '@/lib/recipes';
 import { FAVORITES_STORAGE_KEY, readFavoriteIds, toggleFavoriteId } from '@/lib/favorites';
+import { thumbnailFor } from '@/lib/recipe-images';
 import { MealGallery } from './meal-gallery';
 import { CookbookEntry } from './cookbook-entry';
 
@@ -13,6 +14,10 @@ const VALID_RECIPE_IDS=new Set(fitnessRecipes.map(recipe=>recipe.id));
 
 function Photo({recipe,className,shared,eager=false}:{recipe:Recipe;className?:string;shared?:boolean;eager?:boolean}) {
   const [failed,setFailed] = useState(false);
+  const thumbnail=thumbnailFor(recipe.image,recipe.imageTile);
+  if(!failed&&thumbnail!==recipe.image){
+    return <div className={`photo-crop ${className||''}`}><div className="photo-square"><Image unoptimized src={thumbnail} width={414} height={414} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async" onError={()=>setFailed(true)} style={{width:'100%',height:'100%',left:0,top:0}}/></div></div>;
+  }
   if(!failed&&recipe.imageTile!==undefined){
     const sheet=Math.max(0,Number(recipe.image.match(/sheet-(\d+)/)?.[1]??1)-1);
     const row=Math.floor(recipe.imageTile/3),column=recipe.imageTile%3;
@@ -21,9 +26,9 @@ function Photo({recipe,className,shared,eager=false}:{recipe:Recipe;className?:s
     // Crop the original image only at display time. Inset 2px avoids tile-edge bleed.
     const size=Math.min(414,rows[row+1]-rows[row]-4);
     const x=column*418+(418-size)/2,y=rows[row]+(rows[row+1]-rows[row]-size)/2;
-    return <div className={`photo-crop ${className||''}`}><div className="photo-square"><Image unoptimized src={recipe.image} width={1254} height={1254} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} decoding="async" onError={()=>setFailed(true)} style={{width:`${1254/size*100}%`,height:`${1254/size*100}%`,left:`${-x/size*100}%`,top:`${-y/size*100}%`}}/></div></div>;
+    return <div className={`photo-crop ${className||''}`}><div className="photo-square"><Image unoptimized src={recipe.image} width={1254} height={1254} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async" onError={()=>setFailed(true)} style={{width:`${1254/size*100}%`,height:`${1254/size*100}%`,left:`${-x/size*100}%`,top:`${-y/size*100}%`}}/></div></div>;
   }
-  return failed ? <div className={`photo-fallback ${className || ''}`}><Utensils size={32}/><span>{recipe.name}</span><small>图片暂时未加载，做法仍可查看</small></div> : <Image unoptimized width={1448} height={1086} className={className} src={recipe.image} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} decoding="async" style={{viewTransitionName:shared?`photo-${recipe.id}`:'none'}} onError={()=>setFailed(true)}/>;
+  return failed ? <div className={`photo-fallback ${className || ''}`}><Utensils size={32}/><span>{recipe.name}</span><small>图片暂时未加载，做法仍可查看</small></div> : <Image unoptimized width={1448} height={1086} className={className} src={recipe.image} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async" style={{viewTransitionName:shared?`photo-${recipe.id}`:'none'}} onError={()=>setFailed(true)}/>;
 }
 
 export default function Home() {
@@ -71,7 +76,7 @@ export default function Home() {
   return <main className="meal-app">
     <header className="site-header"><Link className="brand" href="/" aria-label="饭点首页"><span className="brand-icon"><Utensils size={20}/></span>饭点<span className="brand-en">FAN DIAN</span></Link><div className="header-actions"><span className="header-note">好好吃饭，是每天的小事。</span><button type="button" className="favorites-link" onClick={()=>document.getElementById('favorites')?.scrollIntoView({behavior:'smooth',block:'start'})}><Heart size={16} fill={favoriteIds.size?'currentColor':'none'}/>收藏 <span>{favoriteIds.size}</span></button><button type="button" className="cover-link" onClick={()=>setShowEntry(true)}>回到封面</button></div></header>
     <output className="favorite-notice sr-only" aria-live="polite">{favoriteNotice}</output>
-    <MealGallery busy={!!selected} favoriteIds={favoriteIds} renderCard={(dish,index)=>{const n=nutrition(dish),favorite=favoriteIds.has(dish.id);return <article className="food-card-shell"><button className="food-card" onClick={event=>{triggerRef.current=event.currentTarget;transition(dish);}} aria-label={`查看${dish.name}做法，每份约${n.kcal}千卡`} aria-haspopup="dialog"><div className="card-image"><Photo recipe={dish} eager={index<3}/><span className="card-number">{dish.category}</span><span className="card-open"><ArrowUpRight size={22}/></span><div className="card-energy"><Flame size={14}/><strong>约 {n.kcal}</strong><span>千卡 / 份</span></div></div><div className="card-copy"><div className="card-title"><h2>{dish.name}</h2><span><Clock3 size={14}/>{dish.minutes} 分钟</span></div><p className="meal-scope">{dish.riceIncluded?'含主食的一餐':'仅这道菜 · 不含米饭'}</p><p>{dish.description}</p><div className="card-macros"><span>蛋白质 <b>约 {n.protein} g</b></span><span>碳水 <b>约 {n.carbs} g</b></span><span>脂肪 <b>约 {n.fat} g</b></span></div></div></button><button type="button" className={`card-favorite${favorite?' is-favorite':''}`} aria-pressed={favorite} aria-label={favorite?`取消收藏${dish.name}`:`收藏${dish.name}`} onClick={()=>toggleFavorite(dish)}><Heart size={20} fill={favorite?'currentColor':'none'}/></button></article>;}}/>
+    <MealGallery busy={!!selected} favoriteIds={favoriteIds} renderCard={(dish,index)=>{const n=nutrition(dish),favorite=favoriteIds.has(dish.id);return <article className="food-card-shell"><button className="food-card" onClick={event=>{triggerRef.current=event.currentTarget;transition(dish);}} aria-label={`查看${dish.name}做法，每份约${n.kcal}千卡`} aria-haspopup="dialog"><div className="card-image"><Photo recipe={dish} eager={index<6}/><span className="card-number">{dish.category}</span><span className="card-open"><ArrowUpRight size={22}/></span><div className="card-energy"><Flame size={14}/><strong>约 {n.kcal}</strong><span>千卡 / 份</span></div></div><div className="card-copy"><div className="card-title"><h2>{dish.name}</h2><span><Clock3 size={14}/>{dish.minutes} 分钟</span></div><p className="meal-scope">{dish.riceIncluded?'含主食的一餐':'仅这道菜 · 不含米饭'}</p><p>{dish.description}</p><div className="card-macros"><span>蛋白质 <b>约 {n.protein} g</b></span><span>碳水 <b>约 {n.carbs} g</b></span><span>脂肪 <b>约 {n.fat} g</b></span></div></div></button><button type="button" className={`card-favorite${favorite?' is-favorite':''}`} aria-pressed={favorite} aria-label={favorite?`取消收藏${dish.name}`:`收藏${dish.name}`} onClick={()=>toggleFavorite(dish)}><Heart size={20} fill={favorite?'currentColor':'none'}/></button></article>;}}/>
     <footer className="site-footer"><span>饭点 · 把日子过得有滋有味</span><span>目标餐参考配方 · 营养数据库约值 · 菜品示意图</span></footer>
     <Dialog open={!!selected} onOpenChange={open=>{if(!open)transition(null);}}><DialogContent className={`recipe-dialog${cooking?' is-cooking':''}`} showCloseButton={false} finalFocus={restoreMenuFocus}>
       {selected && macros && <>{cooking?<article className="cooking-mode" key={`${selected.id}-cooking`}>
