@@ -138,12 +138,14 @@ h1{letter-spacing:-.03em}
 .cookbook-canvas{position:absolute;inset:0;z-index:1;touch-action:pan-y;opacity:0;transition:opacity .38s ease}
 .cookbook-canvas canvas{display:block;width:100%;height:100%}
 .cookbook-scene[data-ready="true"] .cookbook-canvas{opacity:1}
+.cookbook-film{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:none;object-fit:contain;background:transparent;pointer-events:none}
+@media(hover:none){.cookbook-film{display:block}}
 .cookbook-fallback{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none}
 .cookbook-fallback img{position:absolute;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .cookbook-fallback span{position:absolute;bottom:0;font-size:.75rem;color:#68735e;background:#f3efe5;padding:6px 12px}
 .book-hit-target{position:absolute;z-index:2;left:34%;top:17%;width:32%;height:65%;border:0;border-radius:18px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .book-hit-target:focus-visible{outline:2px solid #365343;outline-offset:8px}
-.scene-playback{position:absolute;bottom:8px;right:4%;display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:12px;color:#666e5f;font-size:.75rem;min-height:44px}
+.scene-playback{position:absolute;z-index:4;bottom:8px;right:4%;display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:12px;color:#666e5f;font-size:.75rem;min-height:44px}
 .entry-invitation{text-align:center;margin:-4px 0 28px;position:relative;z-index:2}
 .entry-invitation p{font-size:.8125rem;color:#69705f;margin:0 0 14px;min-height:20px}
 .entry-cta{display:inline-flex;align-items:center;justify-content:center;gap:24px;background:#244737;color:#fff8e7;border:1px solid #244737;border-radius:4px;padding:15px 25px;min-height:52px;font-size:.9375rem;transition:background .16s ease}
@@ -199,7 +201,7 @@ h1{letter-spacing:-.03em}
 
 /* A complete first-paint poster sits beneath WebGL. Slow images, blocked 3D, and stale tabs never get an empty stage. */
 .cookbook-poster{position:absolute;inset:0;z-index:0;overflow:hidden;perspective:1100px;opacity:1;visibility:visible;transition:opacity .42s ease,visibility 0s linear .42s;pointer-events:none}
-.cookbook-scene[data-ready="true"] .cookbook-poster{opacity:0;visibility:hidden}
+.cookbook-scene[data-ready="true"] .cookbook-poster,.cookbook-scene[data-film-visible="true"] .cookbook-poster{opacity:0;visibility:hidden}
 .poster-halo{position:absolute;left:50%;top:51%;width:min(62vw,690px);height:min(42vw,450px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#f8f2d8c7 0,#d6dfc082 46%,#bacba000 73%);filter:blur(7px)}
 .poster-dish{position:absolute;width:clamp(112px,13vw,188px);aspect-ratio:1;background-color:#dfe6cc;background-image:url('/images/entrance-dishes.webp');background-repeat:no-repeat;background-size:300% 200%;border-radius:50%;filter:drop-shadow(0 17px 13px #46533b36);animation:poster-drift 5.6s ease-in-out infinite}
 .poster-dish-1{left:8%;top:8%;background-position:0 0}
