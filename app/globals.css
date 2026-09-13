@@ -109,6 +109,9 @@ h1{letter-spacing:-.03em}
 .photo-crop{position:relative;width:100%;height:100%;overflow:hidden;container-type:size;background:#eeeae2}
 .photo-square{position:absolute;width:max(100cqw,100cqh);height:max(100cqw,100cqh);left:50%;top:50%;translate:-50% -50%}
 .photo-square img{position:absolute;max-width:none;object-fit:fill;transition:none;transform:none!important}
+.photo-square .photo-preview{inset:-3%;width:106%;height:106%;filter:blur(3px) saturate(.92);transform:scale(1.025)!important}
+.photo-square .photo-final{opacity:0;transition:opacity .22s ease!important}
+.photo-square .photo-final.is-loaded{opacity:1}
 .card-copy p,.card-title>span,.card-macros,.menu-footnote,.gallery-count>span{color:#66695d}
 @media(max-width:650px){.recipe-visual:has(.photo-crop){height:clamp(220px,32dvh,280px)}}
 @media(max-width:560px){.menu-toolbar{flex-direction:column;gap:12px}.refresh-menu{align-self:flex-end}.gallery-controls{gap:16px}.gallery-progress{width:100%;justify-content:space-between}.gallery-buttons{margin-left:auto}.meal-filters{gap:8px}.meal-filters button{padding-inline:12px}.daily-label{white-space:normal}}

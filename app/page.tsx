@@ -5,7 +5,7 @@ import { ArrowUpRight, ArrowLeft, Clock3, Utensils, Flame, Users, Heart, ListChe
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { nutrition, fitnessRecipes, type Recipe } from '@/lib/recipes';
 import { FAVORITES_STORAGE_KEY, readFavoriteIds, toggleFavoriteId } from '@/lib/favorites';
-import { thumbnailFor } from '@/lib/recipe-images';
+import { previewFor, thumbnailFor } from '@/lib/recipe-images';
 import { MealGallery } from './meal-gallery';
 import { CookbookEntry } from './cookbook-entry';
 
@@ -13,9 +13,11 @@ const VALID_RECIPE_IDS=new Set(fitnessRecipes.map(recipe=>recipe.id));
 
 function Photo({recipe,className,shared,eager=false}:{recipe:Recipe;className?:string;shared?:boolean;eager?:boolean}) {
   const [failed,setFailed] = useState(false);
+  const [loaded,setLoaded] = useState(false);
   const thumbnail=thumbnailFor(recipe.image,recipe.imageTile);
-  if(!failed&&thumbnail!==recipe.image){
-    return <div className={`photo-crop ${className||''}`}><div className="photo-square"><Image unoptimized src={thumbnail} width={414} height={414} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async" onError={()=>setFailed(true)} style={{width:'100%',height:'100%',left:0,top:0}}/></div></div>;
+  if(thumbnail!==recipe.image){
+    const preview=previewFor(recipe.image,recipe.imageTile);
+    return <div className={`photo-crop ${className||''}`}><div className="photo-square"><Image unoptimized className="photo-preview" src={preview} width={128} height={128} alt="" aria-hidden="true" loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/><Image unoptimized className={`photo-final${loaded?' is-loaded':''}`} src={thumbnail} width={414} height={414} alt={`${recipe.name}成品示意`} loading={eager?'eager':'lazy'} fetchPriority="auto" decoding="async" onLoad={()=>setLoaded(true)} onError={()=>setFailed(true)} style={{width:'100%',height:'100%',left:0,top:0}}/>{failed&&<span className="sr-only">当前显示{recipe.name}的轻量预览图</span>}</div></div>;
   }
   if(!failed&&recipe.imageTile!==undefined){
     const sheet=Math.max(0,Number(recipe.image.match(/sheet-(\d+)/)?.[1]??1)-1);

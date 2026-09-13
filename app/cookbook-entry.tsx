@@ -25,7 +25,9 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
   },[]);
   useEffect(()=>{
     mounted.current=true;
-    setTouch(window.matchMedia('(hover: none)').matches);
+    const touchDevice=window.matchMedia('(hover: none)').matches;
+    setTouch(touchDevice);
+    if(touchDevice){openIntent.current=true;setOpened(true);startScene();}
     return()=>{mounted.current=false;scene.current?.dispose();scene.current=null;};
   },[startScene]);
   function preview(value:boolean){openIntent.current=value;setOpened(value);if(value)startScene();scene.current?.setOpen(value);}
@@ -33,7 +35,7 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
   return <main className="cookbook-entry fresh-entry" aria-labelledby="entry-title">
     <header className="entry-header"><span className="entry-brand">饭点<span>FAN DIAN</span></span><button type="button" onClick={onEnter}>直接选餐<ArrowUpRight size={18}/></button></header>
     <h1 id="entry-title" className="sr-only">饭点 · 翻开你的健身食谱</h1>
-    <div className="cookbook-scene" data-ready={status==='ready'}>
+    <div className="cookbook-scene" data-ready={status==='ready'} data-opened={opened}>
       <div className="cookbook-poster" aria-hidden="true">
         <div className="poster-halo"/>
         <span className="poster-dish poster-dish-1"/>
