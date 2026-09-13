@@ -14,6 +14,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <head>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="preload" href="/images/entrance-dishes.webp" as="image" type="image/webp" fetchPriority="high" />
         <link rel="preload" href="/images/entrance-cloth.webp" as="image" type="image/webp" fetchPriority="high" />
       </head>

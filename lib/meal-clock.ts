@@ -1,8 +1,10 @@
 import {nutrition,type Recipe} from './recipes.ts';
 export type MealPeriod='breakfast'|'lunch'|'afternoon'|'dinner'|'night';
 export type MealFilter='all'|'breakfast'|'quick'|'complete'|'protein'|'vegetables';
-export const filters:{id:MealFilter;label:string}[]=[{id:'all',label:'此刻推荐'},{id:'breakfast',label:'早餐'},{id:'quick',label:'15 分钟内'},{id:'complete',label:'含主食'},{id:'protein',label:'蛋白质 ≥25g'},{id:'vegetables',label:'蔬菜与汤'}];
+export const filters:{id:MealFilter;label:string}[]=[{id:'all',label:'此刻推荐'},{id:'breakfast',label:'早餐'},{id:'quick',label:'25 分钟内'},{id:'complete',label:'含主食'},{id:'protein',label:'蛋白质 ≥25g'},{id:'vegetables',label:'蔬菜与汤'}];
 const labels:Record<MealPeriod,string>={breakfast:'早饭，想吃点什么？',lunch:'午饭，想吃点什么？',afternoon:'给晚饭找点灵感',dinner:'晚饭，想吃点什么？',night:'慢慢挑，留一道明天吃'};
+const soupFormats=new Set(['soup','hotpot']);
+const namedVegetable=/(?:蔬菜|沙拉|生菜|菠菜|西兰花|青菜|冬瓜|南瓜|黄瓜|番茄|菌菇|蘑菇|香菇|芦笋|花菜|彩椒|胡萝卜)/;
 const beijingFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function beijingParts(date:Date){
   const values=Object.fromEntries(beijingFormatter.formatToParts(date).filter(part=>part.type!=='literal').map(part=>[part.type,part.value]));
@@ -19,13 +21,15 @@ export function mealOrder<T extends{id:string}>(items:readonly T[],date:Date):T[
   const {key}=mealClock(date);
   return [...items].sort((a,b)=>hash(key+':'+a.id)-hash(key+':'+b.id)||a.id.localeCompare(b.id));
 }
+function isSoup(recipe:Recipe){return soupFormats.has(recipe.format??'')||recipe.category==='清爽汤菜'||/(?:汤|锅)/.test(recipe.name);}
+function isVegetableOrSoup(recipe:Recipe){return isSoup(recipe)||recipe.category==='蔬菜'||(!!recipe.goal&&namedVegetable.test(recipe.name));}
 export function matchesFilter(recipe:Recipe,filter:MealFilter){
   const ingredientText=recipe.ingredients.map(item=>item.name).join('');
   if(filter==='breakfast')return recipe.category==='早餐'||recipe.id==='tomato-noodles'||(!!recipe.goal&&/(燕麦|吐司|鸡蛋|玉米)/.test(ingredientText));
-  if(filter==='quick')return recipe.minutes<=15;
+  if(filter==='quick')return recipe.minutes<=25;
   if(filter==='complete')return recipe.riceIncluded;
   if(filter==='protein')return nutrition(recipe).protein>=25;
-  if(filter==='vegetables')return ['蔬菜','清爽汤菜'].includes(recipe.category)|| (!!recipe.goal&&/(西兰花|菠菜|青菜|生菜|番茄|彩椒|黄瓜|芦笋|花菜|冬瓜|南瓜|胡萝卜|蘑菇|香菇)/.test(ingredientText));
+  if(filter==='vegetables')return isVegetableOrSoup(recipe);
   return true;
 }
 /** History belongs only to this open page, not a user profile. */
@@ -47,8 +51,10 @@ export function recommend(items:readonly Recipe[],date:Date,options:{filter?:Mea
       const fit=filter!=='all'?0:period==='breakfast'?(breakfast?0:350):period==='night'?(r.minutes<=15?0:100):(breakfast?220:0);
       return repeatPenalty+categoryPenalty+fit+(hash(key+':'+round+':'+r.id)%100);
     };
-    candidates.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id));
-    const next=candidates.shift();if(!next)break;selected.push(next);
+    const soupCount=selected.filter(isSoup).length+(pinned&&isSoup(pinned)?1:0);
+    const eligible=filter==='vegetables'&&soupCount<2&&candidates.some(isSoup)?candidates.filter(isSoup):candidates;
+    eligible.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id));
+    const next=eligible[0];if(!next)break;candidates.splice(candidates.indexOf(next),1);selected.push(next);
   }
   if(pinned)selected.splice(Math.min(anchor!.index,selected.length),0,pinned);
   return selected;
