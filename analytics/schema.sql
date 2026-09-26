@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS pageviews (
+  day TEXT NOT NULL,
+  site TEXT NOT NULL,
+  path TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, site, path)
+) WITHOUT ROWID;
