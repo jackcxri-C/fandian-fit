@@ -140,7 +140,8 @@ export async function createCookbookScene(host:HTMLElement):Promise<CookbookScen
     const texture=dishTexture.clone();texture.repeat.set(1/3,1/2);texture.offset.set(i%3/3,1-(Math.floor(i/3)+1)/2);textures.push(texture);
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.4),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.06,toneMapped:false}));scene.add(mesh);return mesh;
   });
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let isReduced=reduced.matches,open=false,paused=false,seconds=0,orbit=0,last=0,drawn=-1,disposed=false,visible=true,cameraDistance=7.5;
+  // Arrive open: start at the end of the opening timeline; hover can still close and reopen the book.
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let isReduced=reduced.matches,open=true,paused=false,seconds=OPEN_SECONDS,orbit=0,last=0,drawn=-1,disposed=false,visible=true,cameraDistance=7.5;
   const pointer=new THREE.Vector2(),projected=new THREE.Vector3(),cameraSpace=new THREE.Vector3();
   function poseBook(time:number,px=0,py=0){
     const opening=coverProgress(time);hinge.rotation.y=-Math.PI*opening;hinge.position.z=coverHingeZ(opening,DEPTH);

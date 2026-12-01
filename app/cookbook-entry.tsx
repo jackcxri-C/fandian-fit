@@ -14,6 +14,7 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
   const [paused,setPaused]=useState(false);
   const [touch,setTouch]=useState(false);
   const openIntent=useRef(false);
+  const parkAtEnd=useRef(true);
   const mounted=useRef(false);
   const started=useRef(false);
   const startScene=useCallback(()=>{
@@ -28,8 +29,14 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
   },[]);
   const playFilm=useCallback(()=>{
     const video=film.current;if(!video)return;
-    if(video.ended)video.currentTime=0;
+    if(video.ended||parkAtEnd.current){video.currentTime=0;parkAtEnd.current=false;}
     void video.play().then(()=>{setFilmState('playing');setPaused(false);}).catch(()=>{setFilmState('paused');setPaused(true);});
+  },[]);
+  const parkFilm=useCallback(()=>{
+    const video=film.current;if(!video)return;
+    const seek=()=>{if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=Math.max(0,video.duration-.05);};
+    if(video.readyState>=1)seek();
+    else video.addEventListener('loadedmetadata',seek,{once:true});
   },[]);
   const confirmFilmFrame=useCallback(()=>{
     const video=film.current;if(!video)return;
@@ -50,13 +57,13 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
       if(!active)return;
       setTouch(touchDevice);
       openIntent.current=true;setOpened(true);
-      if(touchDevice){setFilmState('loading');playFilm();}
+      if(touchDevice){setFilmState('loading');parkFilm();}
       else startScene();
     });
     return()=>{active=false;mounted.current=false;scene.current?.dispose();scene.current=null;};
-  },[playFilm,startScene]);
+  },[parkFilm,startScene]);
   function preview(value:boolean){openIntent.current=value;setOpened(value);if(value)startScene();scene.current?.setOpen(value);}
-  function activate(){if(touch&&film.current?.paused&&!film.current.ended){playFilm();return;}onEnter();}
+  function activate(){if(touch&&filmState!=='ended'&&film.current?.paused&&!film.current.ended){playFilm();return;}onEnter();}
   function togglePlayback(){
     if(touch&&film.current){
       if(!film.current.paused){film.current.pause();setFilmState('paused');setPaused(true);}else playFilm();
@@ -87,13 +94,13 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
           </div>
         </div>
       </div>
-      <video ref={film} className="cookbook-film" autoPlay muted playsInline preload="auto" aria-hidden="true" onCanPlay={()=>{if(touch&&film.current?.paused&&filmState==='loading')playFilm();}} onPlaying={()=>{setFilmState('playing');setPaused(false);confirmFilmFrame();}} onTimeUpdate={()=>{if(film.current&&film.current.currentTime>0)setFilmPainted(true);}} onPause={()=>{if(!film.current?.ended){setFilmState('paused');setPaused(true);}}} onEnded={()=>{setFilmState('ended');setPaused(true);}} onError={()=>{setFilmPainted(false);setFilmState('failed');}}><source src="/images/cookbook-mobile-baseline.mp4" type="video/mp4"/></video>
+      <video ref={film} className="cookbook-film" muted playsInline preload="auto" aria-hidden="true" onCanPlay={()=>{if(touch&&!parkAtEnd.current&&film.current?.paused&&filmState==='loading')playFilm();}} onSeeked={()=>{if(parkAtEnd.current){confirmFilmFrame();setFilmState('ended');setPaused(true);}}} onPlaying={()=>{setFilmState('playing');setPaused(false);confirmFilmFrame();}} onTimeUpdate={()=>{if(film.current&&film.current.currentTime>0)setFilmPainted(true);}} onPause={()=>{if(!film.current?.ended){setFilmState('paused');setPaused(true);}}} onEnded={()=>{setFilmState('ended');setPaused(true);}} onError={()=>{setFilmPainted(false);setFilmState('failed');}}><source src="/images/cookbook-mobile-baseline.mp4" type="video/mp4"/></video>
       <div ref={mount} className="cookbook-canvas" aria-hidden="true"/>
       {((!touch&&status!=='ready')||(touch&&!filmVisible))&&<div className="cookbook-fallback" aria-live="polite"><span className="sr-only">{touch?(filmState==='failed'?'动画暂不可用，仍可直接选餐':'正在准备立体食谱…'):status==='loading'?'正在准备立体食谱…':'已为当前设备切换轻量封面，仍可直接选餐'}</span></div>}
       <button className="book-hit-target" aria-label={touch&&filmState==='paused'?'继续翻阅食谱':'点击食谱，进入选餐主页'} onPointerEnter={e=>{if(!touch&&e.pointerType!=='touch')preview(true);}} onPointerLeave={e=>{if(!touch&&e.pointerType!=='touch')preview(false);}} onFocus={()=>{if(!touch)preview(true);}} onBlur={()=>{if(!touch)preview(false);}} onClick={activate}><span className="sr-only">翻开健身食谱</span></button>
       {((!touch&&status==='ready')||(touch&&(filmVisible||filmState==='paused')))&&<button className="scene-playback" onClick={togglePlayback} aria-label={paused?'播放菜品环绕动画':'暂停菜品环绕动画'}>{paused?<Play size={15}/>:<Pause size={15}/>}<span>{paused?(filmState==='ended'?'重新翻阅':'播放翻页'):'暂停环绕'}</span></button>}
     </div>
-    <div className="entry-invitation"><p aria-live="polite">{touch?(filmState==='ended'?'翻好了，挑一道今天想吃的。':filmState==='playing'?'食谱正在自动翻页…':filmState==='paused'&&!filmPainted?'轻触书本，开始自动翻页':filmState==='failed'?'点击书本，直接进入食谱':'立体食谱正在准备…'):opened?'食谱正在自动翻开…':status==='fallback'?'点击书本，进入你的食谱':'鼠标轻停，翻开你的食谱'}</p><button type="button" className="entry-cta" onClick={onEnter}>进入食谱<ArrowUpRight size={19}/></button></div>
+    <div className="entry-invitation"><p aria-live="polite">{touch?(filmState==='ended'?'翻好了，挑一道今天想吃的。':filmState==='playing'?'食谱正在自动翻页…':filmState==='paused'&&!filmPainted?'轻触书本，开始自动翻页':filmState==='failed'?'点击书本，直接进入食谱':'立体食谱正在准备…'):opened?'翻好了，挑一道今天想吃的。':status==='fallback'?'点击书本，进入你的食谱':'鼠标轻停，翻开你的食谱'}</p><button type="button" className="entry-cta" onClick={onEnter}>进入食谱<ArrowUpRight size={19}/></button></div>
     <footer className="entry-footer"><span>减脂 · 增肌 · 日常均衡</span><span>菜品为 AI 摄影级示意 · 营养为配方估算</span></footer>
   </main>;
 }
