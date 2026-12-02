@@ -10,10 +10,10 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
   const [status,setStatus]=useState<'loading'|'ready'|'fallback'>('loading');
   const [filmState,setFilmState]=useState<'idle'|'loading'|'playing'|'paused'|'ended'|'failed'>('idle');
   const [filmPainted,setFilmPainted]=useState(false);
-  const [opened,setOpened]=useState(false);
+  const [opened,setOpened]=useState(true);
   const [paused,setPaused]=useState(false);
   const [touch,setTouch]=useState(false);
-  const openIntent=useRef(false);
+  const openIntent=useRef(true);
   const parkAtEnd=useRef(true);
   const mounted=useRef(false);
   const started=useRef(false);
@@ -84,13 +84,34 @@ export function CookbookEntry({onEnter}:{onEnter:()=>void}){
         <span className="poster-dish poster-dish-4"/>
         <span className="poster-dish poster-dish-5"/>
         <span className="poster-dish poster-dish-6"/>
-        <div className="poster-book">
-          <div className="poster-page-block"/>
-          <div className="poster-book-cover">
-            <span className="poster-book-rule"/>
-            <strong>饭 点</strong>
-            <small>THE EVERYDAY COOKBOOK</small>
-            <em>好好吃饭</em>
+        <div className="poster-book poster-book-open">
+          <div className="poster-board"/>
+          <div className="poster-spine"/>
+          <div className="poster-ribbon"/>
+          <div className="poster-spread">
+            <div className="poster-page poster-page-left">
+              <div className="poster-page-head">FAN DIAN / 好好吃饭</div>
+              <strong>蒜香虾仁饭</strong>
+              <small>GARLIC SHRIMP &amp; RICE</small>
+              <div className="poster-section-label">食材</div>
+              <p>虾仁 · 米饭</p>
+              <p>时蔬 · 蒜末</p>
+              <div className="poster-section-label">做法</div>
+              <ol>
+                <li><span>01</span>虾仁处理干净，沥去水分。</li>
+                <li><span>02</span>蒜末炒香，加入虾仁炒熟。</li>
+                <li><span>03</span>搭配米饭与熟蔬菜装盘。</li>
+              </ol>
+              <div className="poster-page-foot">进入食谱，查看完整用量与营养估算。</div>
+            </div>
+            <div className="poster-page poster-page-right">
+              <div className="poster-page-head">FAN DIAN / 好好吃饭</div>
+              <div className="poster-recipe-photo"/>
+              <div className="poster-recipe-caption">
+                <b>蒜香虾仁饭</b>
+                <span>GARLIC SHRIMP &amp; RICE</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
